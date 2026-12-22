@@ -118,8 +118,6 @@ function eventForm(data, event) {
     fields: [
       { name: '日付', type: 'date', required: true },
       { name: 'カテゴリ', type: 'select', options: Object.keys(EVENT_TYPES), required: true, value: '練習' },
-      { name: '開始', type: 'time' },
-      { name: '終了', type: 'time' },
       { name: 'メモ', type: 'textarea' },
     ],
     onSubmit: values => saveRecord('予定', { ...values, タイトル: values.カテゴリ, ID: event.ID }),
