@@ -78,7 +78,6 @@ function dayDetail(data, day) {
     ${list(events, e => `
       <div class="row"><span class="name">${esc(eventName(e))}</span>
         <span class="right">${actionButton('event-edit', '編集', { id: e.ID })}</span></div>
-      ${e.開始 ? `<p class="sub">${esc(e.開始)}〜${esc(e.終了)}</p>` : ''}
       ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}
       ${attendance(data, e)}`, 'この日の予定はありません。')}
     ${events.length ? '' : addButton('event-add', '＋ 予定を追加', { day })}
