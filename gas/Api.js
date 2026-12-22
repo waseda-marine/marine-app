@@ -30,6 +30,8 @@ function doPost(e) {
         return toJson(withLock(() => saveAttendance(request.record || {})));
       case 'uploadPhoto':
         return toJson(uploadPhoto(request.file || {}));
+      case 'uploadFile':
+        return toJson(uploadFile(request.file || {}, request.place, role));
       default:
         return toJson({ ok: false, error: '知らない操作です: ' + request.action });
     }

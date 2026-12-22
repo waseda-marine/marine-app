@@ -4,6 +4,7 @@ const SCREENS = {
   '': homeScreen,
   members: membersScreen,
   maintenance: maintenanceScreen,
+  task: taskScreen,
   equipment: equipmentScreen,
   calendar: calendarScreen,
   boats: boatsScreen,
@@ -26,11 +27,13 @@ function currentRoute() {
   }
 }
 
-function setHeader(title, showBack, backHref = '#/') {
+// showLogout: 右上の「ログアウト」を出すか（ホーム画面だけ）
+function setHeader(title, showBack, backHref = '#/', showLogout = false) {
   document.getElementById('title').textContent = title;
   const back = document.getElementById('back');
   back.hidden = !showBack;
   back.href = backHref;
+  document.getElementById('logout').hidden = !showLogout || isSampleMode();
 }
 
 function loginScreen(message = '') {
@@ -74,7 +77,7 @@ async function render(options = {}) {
     const id = Object.keys(SCREENS).includes(name) ? name : '';
     const screen = SCREENS[id](data, args);
 
-    setHeader(screen.title, Boolean(id), screen.back || '#/');
+    setHeader(screen.title, Boolean(id), screen.back || '#/', id === '');
     document.title = id ? `${screen.title}｜早稲田マリン` : '早稲田マリン';
     document.querySelectorAll('.tabbar a').forEach(a => {
       if (a.dataset.tab === (id || 'home')) a.setAttribute('aria-current', 'page');
@@ -95,13 +98,12 @@ async function render(options = {}) {
   }
 }
 
-// 画面の下に出す、ログイン中の権限とログアウト
-function accountFooter() {
-  if (isSampleMode()) return '';
-  return `<p class="sub account">${esc(currentRole())}でログイン中・
-    <button type="button" class="linklike" onclick="if (confirm('ログアウトしますか？')) { logout(); render(); }">ログアウト</button></p>`;
-}
-
+document.getElementById('logout').onclick = () => {
+  if (confirm('ログアウトしますか？')) {
+    logout();
+    render();
+  }
+};
 roleSelect.onchange = () => render();
 addEventListener('hashchange', () => render());
 

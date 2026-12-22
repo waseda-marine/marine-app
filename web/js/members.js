@@ -36,26 +36,38 @@ function membersScreen(data, [selected]) {
   let body;
   if (current === 'OB') {
     const obs = data.メンバー.filter(m => isOB(m, data));
-    // 新しい期から順に。期の分からない「OB」は最後
-    const obTerms = uniqueValues(obs, '期').sort((a, b) => (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0));
-    body = obTerms.map(t => `<h2>${esc(t === 'OB' ? '期の記録なし' : t)}</h2>`
-      + memberList(obs.filter(m => m.期 === t))).join('')
+    // 期の値ごとに見出しを付ける。新しい期から順に（「59期」の次に「59期以前」）。数字のない値は最後
+    body = uniqueValues(obs, '期').map(String).sort(obTermOrder).map(t => `<h2>${esc(t)}</h2>`
+      + memberList(obs.filter(m => String(m.期) === t))).join('')
       || '<p class="empty">OBはまだ登録されていません。</p>';
   } else {
-    const term = data.期.find(k => k.期 === current);
-    body = (term ? `<p class="sub">${esc(term.現役終了年)}年いっぱいまで現役</p>` : '')
-      + memberList(data.メンバー.filter(m => m.期 === current && !isOB(m, data)));
+    body = memberList(data.メンバー.filter(m => m.期 === current && !isOB(m, data)));
   }
   return {
     title: 'メンバー',
     html: tabs(names.map(n => [n, link('members', n)]), current)
-      + addButton('member-add', '＋ メンバーを追加', { term: current }) + body,
+      + body + addButton('member-add', '＋ メンバーを追加', { term: current }),
   };
 }
 
+function obTermOrder(a, b) {
+  const na = parseInt(a, 10);
+  const nb = parseInt(b, 10);
+  if (isNaN(na) || isNaN(nb)) return isNaN(na) - isNaN(nb) || a.localeCompare(b, 'ja');
+  return nb - na || a.length - b.length;
+}
+
+// 認定の高い順。同じ認定の中は名前の50音順（シートに「よみ」列があれば、それで並べる）
+const nameCollator = new Intl.Collator('ja', { numeric: true });
+function sortMembers(rows) {
+  const level = m => RANKS.indexOf(m.認定 || '未認定');
+  return [...rows].sort((a, b) => level(b) - level(a)
+    || nameCollator.compare(String(a.よみ || a.名前 || ''), String(b.よみ || b.名前 || '')));
+}
+
 function memberList(rows) {
-  return list(rows, m => `
-    <div class="row"><span><span class="name">${esc(m.名前)}</span>${m.役職 ? ` <span class="sub">${esc(m.役職)}</span>` : ''}</span>
+  return list(sortMembers(rows), m => `
+    <div class="row member"><span class="who"><span class="name">${esc(m.名前)}</span>${m.役職 ? `<span class="sub">${esc(m.役職)}</span>` : ''}</span>
       <span class="right">${badge(m.認定 || '未認定', RANK_COLORS[m.認定] || '')}${actionButton('member-edit', '編集', { id: m.ID })}</span></div>
     ${m.備考 ? `<p class="sub pre">${esc(m.備考)}</p>` : ''}`, 'メンバーはまだ登録されていません。');
 }
@@ -67,9 +79,9 @@ function memberForm(data, member) {
     values: member,
     fields: [
       { name: '名前', required: true },
-      { name: '期', required: true, suggest: terms, help: '例: 63期。60期以前で期が分からない人は OB' },
+      { name: '期', required: true, suggest: terms },
       { name: '認定', type: 'select', options: RANKS, required: true, value: '未認定' },
-      { name: '役職', help: '幹事長、会計など。なければ空欄' },
+      { name: '役職' },
       { name: '備考', type: 'textarea' },
     ],
     onSubmit: values => saveRecord('メンバー', { ...values, ID: member.ID }),

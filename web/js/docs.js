@@ -1,9 +1,10 @@
 // 資料と引継ぎ: フォルダをたどる画面。2つは同じ作りで、見るシートだけが違う
+// ファイルは端末から選んでアップロードし、Driveの「資料」（引継ぎは「引継ぎ資料」）フォルダに保存する
 const FOLDER_SETS = {
   docs: { name: '資料', folders: '資料フォルダ', files: '資料' },
   handover: { name: '引継ぎ', folders: '引継ぎフォルダ', files: '引継ぎ資料' },
 };
-const FILE_TYPES = ['ドキュメント', 'シート', 'PDF', '写真', 'その他'];
+const UPLOAD_LIMIT_MB = 20;
 
 function docsScreen(data, [folderId]) {
   return folderScreen(data, 'docs', folderId);
@@ -21,6 +22,11 @@ function folderPath(folders, folder) {
   return path;
 }
 
+// フォルダもファイルも名前の50音順
+function byName(column) {
+  return (a, b) => nameCollator.compare(String(a[column] ?? ''), String(b[column] ?? ''));
+}
+
 function folderScreen(data, route, folderId) {
   const set = FOLDER_SETS[route];
   const folders = data[set.folders];
@@ -29,8 +35,8 @@ function folderScreen(data, route, folderId) {
   const here = current ? current.ID : '';
   const path = folderPath(folders, current);
 
-  const children = folders.filter(f => (f.親フォルダID || '') === here).sort((a, b) => a.並び順 - b.並び順);
-  const inside = files.filter(d => (d.フォルダID || '') === here);
+  const children = folders.filter(f => (f.親フォルダID || '') === here).sort(byName('フォルダ名'));
+  const inside = files.filter(d => (d.フォルダID || '') === here).sort(byName('タイトル'));
   const count = id => folders.filter(f => f.親フォルダID === id).length + files.filter(d => d.フォルダID === id).length;
 
   const crumbs = path.map(f => ' › ' + (f === current ? esc(f.フォルダ名)
@@ -38,16 +44,16 @@ function folderScreen(data, route, folderId) {
   const folderList = list(children, f => `<a class="rowlink row" href="${link(route, f.ID)}">
     <span class="name">${esc(f.フォルダ名)}</span><span class="sub">${count(f.ID)}件 ›</span></a>`);
   const fileList = list(inside, d => `
-    <div class="row">${outLink(d.URL, d.タイトル, 'name')}<span class="right">${badge(d.種類 || 'ファイル')}${actionButton('file-edit', '編集', { route, id: d.ID })}</span></div>
+    <div class="row">${outLink(d.URL, d.タイトル, 'name')}<span class="right">${d.種類 ? badge(d.種類) : ''}${actionButton('file-edit', '編集', { route, id: d.ID })}</span></div>
     ${d.備考 ? `<p class="pre">${esc(d.備考)}</p>` : ''}
-    <p class="sub">追加: ${esc(shortDate(d.追加日))} ${esc(d.追加者)}</p>`);
+    ${d.追加日 ? `<p class="sub">追加: ${esc(shortDate(d.追加日))}</p>` : ''}`);
 
   return {
     title: current ? current.フォルダ名 : set.name,
     back: current && (current.親フォルダID ? link(route, current.親フォルダID) : link(route)),
     html: `
       ${current ? `<p class="crumbs"><a href="${link(route)}">${set.name}</a>${crumbs}</p>` : ''}
-      <div class="actions">${actionButton('file-add', '＋ ファイル', { route, folder: here })}${actionButton('folder-add', '＋ フォルダ', { route, folder: here })}${
+      <div class="actions spaced">${actionButton('file-add', '＋ ファイル', { route, folder: here })}${actionButton('folder-add', '＋ フォルダ', { route, folder: here })}${
         current ? actionButton('folder-edit', 'このフォルダを編集', { route, id: here }) : ''}</div>
       ${children.length ? folderList : ''}
       ${inside.length ? '<h2>ファイル</h2>' + fileList : ''}
@@ -55,58 +61,65 @@ function folderScreen(data, route, folderId) {
   };
 }
 
-// フォルダの選択肢（「総会 › 会計報告」のような道順で表示）。exclude とその中のフォルダは選べない
-function folderChoices(folders, exclude) {
-  const choices = [['', '（一番上）']];
-  folders.forEach(f => {
-    const path = folderPath(folders, f);
-    if (exclude && path.some(p => p.ID === exclude)) return;
-    choices.push([f.ID, path.map(p => p.フォルダ名).join(' › ')]);
-  });
-  return choices.sort((a, b) => a[0] === '' ? -1 : b[0] === '' ? 1 : a[1].localeCompare(b[1], 'ja'));
-}
-
-// 選択肢の表示名とIDを行き来するための小道具
-function choiceField(name, label, choices, value) {
-  return {
-    field: { name, label, type: 'select', options: choices.map(c => c[1]), required: true },
-    value: (choices.find(c => c[0] === (value || '')) || choices[0])[1],
-    toId: shown => (choices.find(c => c[1] === shown) || choices[0])[0],
-  };
-}
-
-function fileForm(data, route, file) {
+// ファイルを追加: 端末から選ぶ → アップロード → 今開いているフォルダに登録
+function fileAddForm(data, route, folderId) {
   const set = FOLDER_SETS[route];
-  const folder = choiceField('フォルダ', 'フォルダ', folderChoices(data[set.folders]), file.フォルダID);
   openForm({
-    title: file.ID ? 'ファイルを編集' : 'ファイルを追加',
-    values: { ...file, フォルダ: folder.value },
+    title: 'ファイルを追加',
+    submitLabel: 'アップロード',
     fields: [
+      { name: 'ファイル', type: 'file', required: true },
       { name: 'タイトル', required: true },
-      { name: 'URL', type: 'url', required: true, help: 'Driveでファイルを開き、「共有」→「リンクをコピー」したURL' },
-      { name: '種類', type: 'select', options: FILE_TYPES, required: true, value: 'ドキュメント' },
-      folder.field,
-      { name: '追加者', suggest: memberNames(data), value: myName() },
       { name: '備考', type: 'textarea', rows: 2 },
     ],
-    onSubmit: ({ フォルダ, ...values }) => saveRecord(set.files, { ...values, フォルダID: folder.toId(フォルダ), ID: file.ID }),
-    onDelete: file.ID && (() => removeRecord(set.files, file.ID)),
+    // ファイルを選んだら、タイトルが空ならファイル名（拡張子なし）を入れる
+    onMount(form) {
+      const input = form.querySelector('input[type=file]');
+      input.onchange = () => {
+        const file = input.files[0];
+        if (file && !form.elements.タイトル.value) form.elements.タイトル.value = file.name.replace(/\.[^.]+$/, '');
+      };
+    },
+    onSubmit: async ({ ファイル, ...values }) => {
+      if (ファイル.size > UPLOAD_LIMIT_MB * 1024 * 1024) throw new Error(`ファイルが大きすぎます（${UPLOAD_LIMIT_MB}MBまで）。`);
+      const saved = await uploadFile(await readFileBase64(ファイル), route);
+      return saveRecord(set.files, { ...values, URL: saved.url, 種類: saved.type, フォルダID: folderId });
+    },
+  });
+}
+
+function readFileBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name: file.name, mimeType: file.type || 'application/octet-stream', base64: String(reader.result).split(',')[1] || '' });
+    reader.onerror = () => reject(new Error('ファイルを読み込めませんでした。'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function fileEditForm(data, route, file) {
+  const set = FOLDER_SETS[route];
+  openForm({
+    title: 'ファイルを編集',
+    values: file,
+    fields: [
+      { name: 'タイトル', required: true },
+      { name: '備考', type: 'textarea', rows: 2 },
+    ],
+    onSubmit: values => saveRecord(set.files, { ...values, ID: file.ID }),
+    onDelete: () => removeRecord(set.files, file.ID),
     deleteMessage: `「${file.タイトル}」をアプリの一覧から削除しますか？（Driveのファイル自体は消えません）`,
   });
 }
 
+// フォルダは今開いているフォルダの中に作る。編集では名前だけを変える
 function folderForm(data, route, folder) {
   const set = FOLDER_SETS[route];
-  const parent = choiceField('親フォルダ', '入れる場所', folderChoices(data[set.folders], folder.ID), folder.親フォルダID);
   openForm({
     title: folder.ID ? 'フォルダを編集' : 'フォルダを作る',
-    values: { ...folder, 親フォルダ: parent.value },
-    fields: [
-      { name: 'フォルダ名', required: true },
-      parent.field,
-      { name: '並び順', type: 'number', help: '小さい数ほど上に表示されます' },
-    ],
-    onSubmit: ({ 親フォルダ, ...values }) => saveRecord(set.folders, { ...values, 親フォルダID: parent.toId(親フォルダ), ID: folder.ID }),
+    values: folder,
+    fields: [{ name: 'フォルダ名', required: true }],
+    onSubmit: values => saveRecord(set.folders, { ...values, 親フォルダID: folder.親フォルダID || '', ID: folder.ID }),
     onDelete: folder.ID && (async () => {
       const result = await removeRecord(set.folders, folder.ID);
       location.hash = folder.親フォルダID ? link(route, folder.親フォルダID) : link(route);
@@ -116,10 +129,7 @@ function folderForm(data, route, folder) {
   });
 }
 
-ACTIONS['file-add'] = (d, data) => fileForm(data, d.route, { フォルダID: d.folder });
-ACTIONS['file-edit'] = (d, data) => fileForm(data, d.route, data[FOLDER_SETS[d.route].files].find(f => f.ID === d.id) || {});
-ACTIONS['folder-add'] = (d, data) => {
-  const siblings = data[FOLDER_SETS[d.route].folders].filter(f => (f.親フォルダID || '') === d.folder);
-  folderForm(data, d.route, { 親フォルダID: d.folder, 並び順: siblings.length + 1 });
-};
+ACTIONS['file-add'] = (d, data) => fileAddForm(data, d.route, d.folder || '');
+ACTIONS['file-edit'] = (d, data) => fileEditForm(data, d.route, data[FOLDER_SETS[d.route].files].find(f => f.ID === d.id) || {});
+ACTIONS['folder-add'] = (d, data) => folderForm(data, d.route, { 親フォルダID: d.folder || '' });
 ACTIONS['folder-edit'] = (d, data) => folderForm(data, d.route, data[FOLDER_SETS[d.route].folders].find(f => f.ID === d.id) || {});

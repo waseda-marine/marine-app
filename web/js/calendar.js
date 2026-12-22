@@ -2,22 +2,33 @@
 
 // カテゴリごとの [色, カレンダーのマスに出す短い名前]
 const EVENT_TYPES = {
-  '全体練習': ['blue', '全体'],
-  'レース練習': ['purple', 'レース練'],
+  '練習': ['blue', '練習'],
   'レース': ['red', 'レース'],
   '整備': ['orange', '整備'],
   '合宿': ['green', '合宿'],
 };
+// 以前のカテゴリ名。表示や編集では「練習」として扱う
+const OLD_CATEGORIES = { '全体練習': '練習', 'レース練習': '練習' };
 const ANSWERS = ['○', '△', '×'];
 const ANSWER_COLORS = { '○': 'green', '△': 'orange', '×': 'red' };
 // 練習ログの項目。ログブックと同じ名前・順番
 const LOG_FIELDS = ['活動日', '活動種別', '記入者', '参加者', '使用艇', '活動内容', 'トラブルの有無', '認定制度', '報告事項', '一言'];
 const ACTIVITY_TYPES = ['通常練習', 'レース', '合宿', '整備'];
 // 予定のカテゴリ → 練習ログの活動種別の初期値
-const ACTIVITY_FROM_EVENT = { '全体練習': '通常練習', 'レース練習': '通常練習', 'レース': 'レース', '合宿': '合宿', '整備': '整備' };
+const ACTIVITY_FROM_EVENT = { '練習': '通常練習', 'レース': 'レース', '合宿': '合宿', '整備': '整備' };
+
+function eventCategory(category) {
+  return OLD_CATEGORIES[category] || String(category ?? '');
+}
+
+// 予定の名前はカテゴリそのもの
+function eventName(event) {
+  return eventCategory(event.カテゴリ);
+}
 
 function eventType(category) {
-  return EVENT_TYPES[category] || ['', category];
+  const name = eventCategory(category);
+  return EVENT_TYPES[name] || ['', name];
 }
 
 function calendarScreen(data, [month, day]) {
@@ -65,12 +76,11 @@ function dayDetail(data, day) {
   return `
     <h2>${esc(shortDate(day))}</h2>
     ${list(events, e => `
-      <div class="row"><span class="name">${esc(e.タイトル || e.カテゴリ)}</span>
-        <span class="right">${badge(e.カテゴリ, eventType(e.カテゴリ)[0])}${actionButton('event-edit', '編集', { id: e.ID })}</span></div>
+      <div class="row"><span class="name">${esc(eventName(e))}</span>
+        <span class="right">${actionButton('event-edit', '編集', { id: e.ID })}</span></div>
       ${e.開始 ? `<p class="sub">${esc(e.開始)}〜${esc(e.終了)}</p>` : ''}
       ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}
       ${attendance(data, e)}`, 'この日の予定はありません。')}
-    ${addButton('event-add', '＋ この日に予定を追加', { day })}
     ${video ? `<p>${outLink(video.フォルダURL, 'この日の動画フォルダを開く', 'button')}</p>` : ''}
     <h2>練習ログ</h2>
     ${logs.map(l => `<div class="card log">
@@ -82,37 +92,38 @@ function dayDetail(data, day) {
     ${addButton('log-add', '＋ 練習ログを書く', { day })}`;
 }
 
-// 出欠: 現役メンバー全員を並べ、回答がない人は空欄にする。行を押すとその人の回答を直せる
+// 出欠: 現役メンバー全員を回答ごとに分け、名前をチップで横に並べる。未回答の人も分かる。
+// 名前を押すと、その人の回答を直せる
 function attendance(data, event) {
   const answers = data.出欠.filter(a => a.予定ID === event.ID);
-  const rows = activeMembers(data).map(m => ({ member: m, answer: answers.find(a => a.名前 === m.名前) }));
-  const count = mark => rows.filter(r => r.answer && r.answer.回答 === mark).length;
-  const missing = rows.filter(r => !r.answer || !r.answer.回答).length;
-  return `
-    <p class="tally">${ANSWERS.map(mark => `${badge(mark, ANSWER_COLORS[mark])} ${count(mark)}人`).join('　')}　未回答 ${missing}人</p>
+  const rows = sortMembers(activeMembers(data)).map(m => ({ member: m, answer: answers.find(a => a.名前 === m.名前) }));
+  const groups = [...ANSWERS.map(mark => [mark, ANSWER_COLORS[mark], rows.filter(r => r.answer && r.answer.回答 === mark)]),
+    ['未回答', '', rows.filter(r => !r.answer || !r.answer.回答)]];
+  return `<div class="attendance">
+    <p class="tally">${groups.map(([mark, color, people]) => `${badge(mark, color)} ${people.length}人`).join('　')}</p>
     ${actionButton('answer', '出欠を回答する', { id: event.ID, name: myName() }, 'mini primary')}
-    <details><summary>出欠を見る</summary><table class="attend">${rows.map(({ member, answer }) => `
-      <tr data-action="answer" data-id="${esc(event.ID)}" data-name="${esc(member.名前)}">
-      <th>${esc(member.名前)}</th>
-      <td>${answer && answer.回答 ? badge(answer.回答, ANSWER_COLORS[answer.回答]) : ''}</td>
-      <td class="sub">${answer ? esc(answer.メモ) : ''}</td></tr>`).join('')}</table></details>`;
+    <details><summary>出欠を見る</summary><dl class="attend">${groups.filter(g => g[2].length).map(([mark, color, people]) => `
+      <dt>${badge(mark, color)} ${people.length}人</dt>
+      <dd class="chips">${people.map(({ member, answer }) => `<button type="button" class="chip" data-action="answer"
+        data-id="${esc(event.ID)}" data-name="${esc(member.名前)}">${esc(member.名前)}${answer && answer.メモ
+          ? `<small>${esc(answer.メモ)}</small>` : ''}</button>`).join('')}</dd>`).join('')}</dl></details></div>`;
 }
 
+// 予定の名前はカテゴリなので、タイトル列にもカテゴリと同じ値を入れておく
 function eventForm(data, event) {
   openForm({
     title: event.ID ? '予定を編集' : '予定を追加',
-    values: event,
+    values: { ...event, カテゴリ: event.ID ? eventCategory(event.カテゴリ) : undefined },
     fields: [
       { name: '日付', type: 'date', required: true },
-      { name: 'カテゴリ', type: 'select', options: Object.keys(EVENT_TYPES), required: true, value: '全体練習' },
-      { name: 'タイトル', help: '空欄ならカテゴリ名を表示します' },
+      { name: 'カテゴリ', type: 'select', options: Object.keys(EVENT_TYPES), required: true, value: '練習' },
       { name: '開始', type: 'time' },
       { name: '終了', type: 'time' },
-      { name: 'メモ', type: 'textarea', help: '集合時間や持ち物など' },
+      { name: 'メモ', type: 'textarea' },
     ],
-    onSubmit: values => saveRecord('予定', { ...values, ID: event.ID }),
+    onSubmit: values => saveRecord('予定', { ...values, タイトル: values.カテゴリ, ID: event.ID }),
     onDelete: event.ID && (() => removeRecord('予定', event.ID)),
-    deleteMessage: `${shortDate(event.日付)}の「${event.タイトル || event.カテゴリ}」を削除しますか？`,
+    deleteMessage: `${shortDate(event.日付)}の「${eventName(event)}」を削除しますか？`,
   });
 }
 
@@ -120,7 +131,7 @@ function answerForm(data, event, name) {
   const answers = data.出欠.filter(a => a.予定ID === event.ID);
   const find = n => answers.find(a => a.名前 === n) || {};
   openForm({
-    title: `${shortDate(event.日付)} ${event.タイトル || event.カテゴリ} の出欠`,
+    title: `${shortDate(event.日付)} ${eventName(event)} の出欠`,
     submitLabel: '回答する',
     values: { 名前: name, 回答: find(name).回答 || '', メモ: find(name).メモ || '' },
     fields: [
@@ -151,7 +162,7 @@ function logForm(data, log) {
       { name: '活動日', type: 'date', required: true },
       { name: '活動種別', type: 'radio', options: ACTIVITY_TYPES, required: true },
       { name: '記入者', type: 'select', options: memberNames(data), required: true, value: myName() },
-      { name: '参加者', type: 'multi', options: memberNames(data, { includeOB: true }) },
+      { name: '参加者', type: 'multi', options: memberNames(data, { includeOB: true }), groups: memberGroups(data), collapse: true, pickLabel: 'メンバーから選ぶ' },
       { name: '使用艇', type: 'multi', options: fleetBoats(data), help: '他大学の艇や借りた艇は「その他」に' },
       { name: '活動内容', type: 'textarea' },
       { name: 'トラブルの有無', type: 'textarea', rows: 2 },
@@ -165,11 +176,10 @@ function logForm(data, log) {
   });
 }
 
-ACTIONS['event-add'] = (d, data) => eventForm(data, { 日付: d.day });
 ACTIONS['event-edit'] = (d, data) => eventForm(data, data.予定.find(e => e.ID === d.id) || {});
 ACTIONS['answer'] = (d, data) => answerForm(data, data.予定.find(e => e.ID === d.id) || {}, d.name || myName());
 ACTIONS['log-add'] = (d, data) => {
   const event = data.予定.find(e => e.日付 === d.day);
-  logForm(data, { 活動日: d.day, 活動種別: (event && ACTIVITY_FROM_EVENT[event.カテゴリ]) || '通常練習' });
+  logForm(data, { 活動日: d.day, 活動種別: (event && ACTIVITY_FROM_EVENT[eventCategory(event.カテゴリ)]) || '通常練習' });
 };
 ACTIONS['log-edit'] = (d, data) => logForm(data, data.練習ログ.find(l => l.ID === d.id) || {});

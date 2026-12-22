@@ -99,6 +99,25 @@ async function uploadPhoto(file) {
   return callApi('uploadPhoto', { file });
 }
 
+// 資料のファイルをDriveに保存し、{ url, type（PDF・写真など） } を返す。place は 'docs' か 'handover'
+async function uploadFile(file, place) {
+  if (isSampleMode()) {
+    if (place === 'handover' && currentRole() !== '幹部') throw new ApiError('幹部だけが追加できます。');
+    return { url: 'https://drive.google.com/', type: fileTypeOf(file.mimeType) };
+  }
+  return callApi('uploadFile', { file, place });
+}
+
+// 仮データ用。サーバーの決め方（Drive.js の fileTypeOf）と同じ
+function fileTypeOf(mimeType) {
+  if (mimeType === 'application/pdf') return 'PDF';
+  if (/^image\//.test(mimeType)) return '写真';
+  if (/word|document/.test(mimeType)) return 'ドキュメント';
+  if (/sheet|excel/.test(mimeType)) return 'シート';
+  if (/presentation|powerpoint/.test(mimeType)) return 'スライド';
+  return 'その他';
+}
+
 // ---- 仮データでの動き（サーバーと同じ決まりをまねる） ----
 
 const sampleStore = JSON.parse(JSON.stringify({ ...SAMPLE_DATA, ...SAMPLE_OFFICER_DATA }));

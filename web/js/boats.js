@@ -1,4 +1,4 @@
-// 船管理: 艇ごとのタブ。本体とセールの状態、その艇が対象の整備項目
+// 船管理: 艇ごとのタブ。船体（うみなりはエンジン・バッテリーも）とセールの状態、その艇が対象の整備項目
 
 // 船管理画面に出す艇（艇シートの「船管理」がTRUE）
 function managedBoats(data) {
@@ -24,17 +24,22 @@ function boatsScreen(data, [selected]) {
   const sails = data.セール.filter(s => String(s.艇) === current);
 
   const sailCards = uniqueValues(sails, '用途').map(use => `
-    <div class="card"><p class="name">${esc(use)}</p><dl>${sails.filter(s => s.用途 === use).map(s => `
+    <div class="card"><p class="name">${esc(use)}</p><dl class="sails">${sails.filter(s => s.用途 === use).map(s => `
       <dt class="row"><span>${esc(s.種類)}</span>${actionButton('sail-edit', '編集', { id: s.ID })}</dt>
       <dd>${esc(s.状態 || '記録なし')}${s.備考 ? '\n' + esc(s.備考) : ''}</dd>`).join('')}</dl></div>`).join('');
+
+  // 状態の欄（船体、うみなりはエンジンとバッテリーも）。列名と見出し
+  const parts = [['本体の状態', '船体の状態'], ...(isMotorBoat(boat) ? MOTOR_PARTS : [])];
+  const partCards = parts.map(([column, label], i) => `
+    <h2>${label}</h2>
+    <div class="card"><div class="row"><p class="pre grow">${esc(boat[column] || '記録なし')}</p>${actionButton('boat-edit', '編集', { id: boat.ID, column })}</div>
+      ${i === 0 && boat.備考 ? `<p class="sub pre">${esc(boat.備考)}</p>` : ''}
+      ${i === 0 && boat.更新日 ? `<p class="sub">更新: ${esc(shortDate(boat.更新日))}</p>` : ''}</div>`).join('');
 
   return {
     title: '船管理',
     html: `${tabs(names.map(n => [n, link('boats', n)]), current)}
-      <h2>本体の状態</h2>
-      <div class="card"><div class="row"><p class="pre grow">${esc(boat.本体の状態 || '記録なし')}</p>${actionButton('boat-edit', '編集', { id: boat.ID })}</div>
-        ${boat.備考 ? `<p class="sub pre">${esc(boat.備考)}</p>` : ''}
-        ${boat.更新日 ? `<p class="sub">更新: ${esc(shortDate(boat.更新日))}</p>` : ''}</div>
+      ${partCards}
       ${sails.length ? '<h2>セールの状態</h2>' + sailCards : ''}
       <h2>未完了の整備（${open.length}件）</h2>
       ${addButton('task-add', '＋ この艇の整備項目を追加', { target: current })}
@@ -45,14 +50,23 @@ function boatsScreen(data, [selected]) {
   };
 }
 
+// うみなり（モーターボート）だけにある状態の欄。艇シートの列名と見出し
+const MOTOR_PARTS = [['エンジンの状態', 'エンジンの状態'], ['バッテリーの状態', 'バッテリーの状態']];
+
+function isMotorBoat(boat) {
+  return boat.種別 === 'モーターボート' || String(boat.艇名) === 'うみなり';
+}
+
+// 押した欄だけを編集する。船体の欄では備考も編集できる
 ACTIONS['boat-edit'] = (d, data) => {
   const boat = data.艇.find(t => t.ID === d.id) || {};
+  const [column, label] = [['本体の状態', '船体の状態'], ...MOTOR_PARTS].find(p => p[0] === d.column) || ['本体の状態', '船体の状態'];
   openForm({
-    title: `${boat.艇名} 本体の状態`,
+    title: `${boat.艇名} ${label}`,
     values: boat,
     fields: [
-      { name: '本体の状態', type: 'textarea', rows: 4, help: boat.種別 === 'モーターボート' ? 'エンジン、バッテリーなど' : '' },
-      { name: '備考', type: 'textarea', rows: 2 },
+      { name: column, label, type: 'textarea', rows: 4 },
+      ...(column === '本体の状態' ? [{ name: '備考', type: 'textarea', rows: 2 }] : []),
     ],
     onSubmit: values => saveRecord('艇', { ...values, ID: boat.ID }),
   });

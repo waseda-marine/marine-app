@@ -38,7 +38,7 @@ ul { padding: 0; list-style: none; }
   padding: env(safe-area-inset-top) 16px 0;
   background: var(--navy); color: #fff;
 }
-.topbar h1 { font-size: 18px; }
+.topbar h1 { font-size: 18px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .back { color: #fff; text-decoration: none; padding: 10px 8px 10px 0; white-space: nowrap; }
 .samplebar {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -107,19 +107,6 @@ dd { margin: 0 0 8px; white-space: pre-wrap; }
 }
 .tabs a[aria-current] { background: var(--navy); color: #fff; font-weight: 700; }
 
-/* ---- ホーム ---- */
-.notice {
-  display: block; padding: 10px 12px; margin-bottom: 8px;
-  background: #fff3d6; border: 1px solid #ecc76b; border-radius: 8px;
-  color: inherit; text-decoration: none;
-}
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.tiles a {
-  min-height: 76px; padding: 12px; background: var(--card); color: var(--navy);
-  border: 1px solid var(--line); border-radius: 8px; text-decoration: none;
-}
-.links > * { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
-
 /* ---- 予定表 ---- */
 .monthnav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .monthnav a { padding: 10px 0; text-decoration: none; }
@@ -137,10 +124,6 @@ dd { margin: 0 0 8px; white-space: pre-wrap; }
 }
 .log { margin-top: 12px; }
 .tally { margin-top: 8px; font-size: 14px; }
-.attend { width: 100%; border-collapse: collapse; font-size: 15px; }
-.attend th, .attend td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
-.attend th { font-weight: 400; white-space: nowrap; }
-.attend td:nth-child(2) { width: 3em; }
 
 /* ---- ログイン ---- */
 #login { display: grid; gap: 12px; margin-top: 24px; }
@@ -148,8 +131,6 @@ dd { margin: 0 0 8px; white-space: pre-wrap; }
 .error:empty { display: none; }
 button.button { border: 0; font: inherit; font-weight: 700; min-height: 44px; cursor: pointer; }
 button.button:disabled { opacity: .6; }
-.account { margin-top: 24px; }
-.linklike { background: none; border: 0; padding: 8px 0; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; }
 
 /* ---- 資料 ---- */
 .crumbs { font-size: 14px; margin-bottom: 12px; }
@@ -168,7 +149,6 @@ button.button:disabled { opacity: .6; }
   font: inherit; font-weight: 700; color: var(--navy);
   background: #fff; border: 1px dashed var(--navy); border-radius: 8px;
 }
-.attend tr[data-action] { cursor: pointer; }
 dt.row { align-items: center; }
 
 /* ---- フォーム（スマホでは下から出るシート） ---- */
@@ -229,3 +209,77 @@ textarea {
 .formhead h2:focus { outline: none; }
 .segments label { flex: 1 0 auto; }
 .segments span { padding: 10px 12px; white-space: nowrap; }
+
+/* ---- ヘッダー右上のログアウト（ホームだけ） ---- */
+.logout {
+  flex: none; min-height: 36px; padding: 4px 12px; cursor: pointer;
+  font: inherit; font-size: 14px; color: #fff; background: none;
+  border: 1px solid rgba(255, 255, 255, .6); border-radius: 6px;
+}
+
+/* ---- ホーム: お知らせの通知と、メニューのタイル ---- */
+.banners { display: grid; gap: 8px; margin-bottom: 16px; }
+.banner {
+  display: block; padding: 10px 14px; border-radius: 14px;
+  background: var(--card); color: inherit; text-decoration: none;
+  border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(10, 25, 40, .12);
+}
+.banner-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); }
+.banner-title { display: block; font-weight: 700; }
+.banner-body {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 14px; color: var(--sub); white-space: pre-wrap;
+}
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tiles a {
+  display: flex; align-items: center; justify-content: center; min-height: 104px; padding: 16px;
+  background: var(--card); color: var(--navy); font-size: 18px; font-weight: 700;
+  border: 1px solid var(--line); border-radius: 12px; text-decoration: none;
+}
+
+/* ---- メンバー ---- */
+.row.member { align-items: center; }
+.who { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; }
+.member .name { font-size: 17px; }
+
+/* ---- 整備の一覧と詳細 ---- */
+.rowlink .clamp {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px;
+}
+.rowlink .tags { display: block; margin-top: 6px; }
+.name.big { font-size: 18px; }
+dl.detail { margin-top: 12px; }
+dl.detail dd { margin-bottom: 10px; }
+
+/* ---- 資料 ---- */
+.actions.spaced { margin: 0 0 20px; }
+
+/* ---- 出欠 ---- */
+.attendance > * + * { margin-top: 14px; }
+.attendance .mini.primary { margin-top: 14px; min-height: 44px; padding: 8px 16px; }
+.attendance details summary { padding: 10px 0; }
+dl.attend { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: start; }
+dl.attend dt { margin: 0; padding-top: 6px; white-space: nowrap; }
+dl.attend dd { margin: 0; }
+dl.attend .chip { min-height: 32px; padding: 4px 10px; }
+.segments { gap: 12px; }
+
+/* ---- チップ（出欠の名前、参加者の選択） ---- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip, label.chip > span {
+  display: inline-flex; align-items: baseline; gap: 4px; min-height: 36px; padding: 6px 12px;
+  font: inherit; font-size: 14px; font-weight: 400; color: var(--text);
+  background: #fff; border: 1px solid #8b98a5; border-radius: 999px; cursor: pointer;
+}
+label.chip { padding: 0; border: 0; min-height: 0; }
+label.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label.chip input:checked + span, .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+label.chip input:focus-visible + span { outline: 3px solid #f0a500; outline-offset: 2px; }
+.chip small { font-size: 12px; color: var(--sub); }
+.chipgroup + .chipgroup { margin-top: 10px; }
+.grouphead { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 400; color: var(--sub); }
+.multi .count { font-weight: 400; color: var(--sub); }
+.multi .chosen:empty { display: none; }
+
+/* ---- 船管理のセール（メイン・ジブ・スピン） ---- */
+dl.sails dt { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 6px; }

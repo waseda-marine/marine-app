@@ -1,4 +1,4 @@
-// Driveまわり: 練習動画の日付フォルダと、備品の写真
+// Driveまわり: 練習動画の日付フォルダ、備品の写真、資料のファイル
 
 // 予定の日付の動画フォルダを用意する（「練習動画2026」の中の「12.15」）。すでにあれば何もしない
 function ensureVideoFolder(ymd, category) {
@@ -45,4 +45,44 @@ function uploadPhoto(file) {
   const saved = DriveApp.getFolderById(folderId)
     .createFile(Utilities.newBlob(bytes, file.mimeType, formatNow('yyyyMMdd-HHmmss') + '_' + name));
   return { ok: true, url: saved.getUrl() };
+}
+
+// 資料のファイルをDriveに保存して、URLと種類を返す。
+// 資料は「資料」フォルダ、引継ぎは「引継ぎ資料」フォルダ（幹部だけ）。フォルダがなければマイドライブに作る。
+// 別の場所を使うときは、スクリプトプロパティ DOCS_FOLDER_ID / HANDOVER_FOLDER_ID にフォルダのIDを入れる
+const UPLOAD_PLACES = {
+  docs: { key: 'DOCS_FOLDER_ID', folder: '資料' },
+  handover: { key: 'HANDOVER_FOLDER_ID', folder: '引継ぎ資料', officer: true },
+};
+
+function uploadFile(file, place, role) {
+  const target = UPLOAD_PLACES[place];
+  if (!target) throw new Error('保存先が正しくありません。');
+  if (target.officer && role !== '幹部') throw new Error('幹部だけが追加できます。');
+  const bytes = Utilities.base64Decode(String(file.base64 || ''));
+  if (!bytes.length) throw new Error('ファイルが空です。');
+  if (bytes.length > 20 * 1024 * 1024) throw new Error('ファイルが大きすぎます（20MBまで）。');
+  const mimeType = String(file.mimeType || 'application/octet-stream');
+  const name = String(file.name || 'ファイル').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
+  const folder = withLock(() => uploadFolder(target));
+  const saved = folder.createFile(Utilities.newBlob(bytes, mimeType, name));
+  return { ok: true, url: saved.getUrl(), type: fileTypeOf(mimeType) };
+}
+
+function uploadFolder(target) {
+  const id = prop(target.key);
+  if (id) return DriveApp.getFolderById(id);
+  const folder = findOrCreateFolder(DriveApp.getRootFolder(), target.folder);
+  PropertiesService.getScriptProperties().setProperty(target.key, folder.getId());
+  return folder;
+}
+
+// 画面側（api.js の fileTypeOf）と同じ決め方
+function fileTypeOf(mimeType) {
+  if (mimeType === 'application/pdf') return 'PDF';
+  if (/^image\//.test(mimeType)) return '写真';
+  if (/word|document/.test(mimeType)) return 'ドキュメント';
+  if (/sheet|excel/.test(mimeType)) return 'シート';
+  if (/presentation|powerpoint/.test(mimeType)) return 'スライド';
+  return 'その他';
 }

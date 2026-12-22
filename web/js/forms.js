@@ -87,14 +87,15 @@ function openForm({ title, fields, values = {}, submitLabel = '保存', onSubmit
   if (del) del.onclick = () => {
     if (confirm(deleteMessage || 'この項目を削除しますか？')) run(onDelete, '削除しました');
   };
-  form.querySelectorAll('input[type=file]').forEach(input => { input.onchange = () => handlePhoto(form, input); });
+  form.querySelectorAll('.photo input[type=file]').forEach(input => { input.onchange = () => handlePhoto(form, input); });
+  form.querySelectorAll('.multi').forEach(setupMulti);
   if (onMount) onMount(form);
   dialog.showModal();
 }
 
 function fieldHtml(f, value, index) {
   const id = `f${index}`;
-  const label = `<span class="label">${esc(f.label || f.name)}${f.required ? ' <span class="req">必須</span>' : ''}</span>`;
+  const label = `<span class="label">${esc(f.label || f.name)}</span>`;
   const help = f.help ? `<span class="help">${esc(f.help)}</span>` : '';
   const name = `name="${esc(f.name)}"`;
   const req = f.required ? 'required' : '';
@@ -115,16 +116,24 @@ function fieldHtml(f, value, index) {
     case 'checkbox':
       return `<label class="field check"><input type="checkbox" ${name} ${isTrue(value) ? 'checked' : ''}> ${label}</label>${help}`;
     case 'multi': {
+      // 選択肢は押して切り替えるチップ。groups = [[見出し, [選択肢…]], …] で見出しごとに分けられる。
+      // collapse なら選択肢は折りたたみ、上に選んだものだけを並べる（押すと外せる）
       const chosen = splitList(value);
       const others = chosen.filter(v => !f.options.includes(v));
-      return `<fieldset class="field"><legend>${label}</legend>${help}<div class="choices">${f.options.map(o =>
-        `<label><input type="checkbox" ${name} value="${esc(o)}" ${chosen.includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>
+      const groups = f.groups || [['', f.options]];
+      const chips = groups.map(([head, items]) => `<div class="chipgroup">${head ? `<span class="grouphead">${esc(head)}</span>` : ''}
+        <div class="chips">${items.map(o => `<label class="chip"><input type="checkbox" ${name} value="${esc(o)}" ${chosen.includes(o) ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div></div>`).join('');
+      return `<fieldset class="field multi"><legend>${label} <span class="count"></span></legend>${help}
+        ${f.collapse ? `<div class="chosen chips" aria-live="polite"></div>
+          <details><summary>${esc(f.pickLabel || '選ぶ')}</summary>${chips}</details>` : chips}
         <label class="other">その他（「、」で区切る）<input name="${esc(f.name)}__other" value="${esc(others.join('、'))}"></label></fieldset>`;
     }
+    case 'file':
+      return `<label class="field">${label}${help}<input type="file" ${name} ${f.accept ? `accept="${esc(f.accept)}"` : ''}></label>`;
     case 'photo':
       return `<div class="field photo">${label}${help}
         <input type="hidden" ${name} value="${esc(value)}">
-        <span class="photo-now">${value ? outLink(value, '今の写真を見る') : '<span class="sub">写真なし</span>'}</span>
+        <span class="photo-now">${value ? outLink(value, '写真を見る') : '<span class="sub">写真なし</span>'}</span>
         <input type="file" accept="image/*" aria-label="写真を選ぶ"></div>`;
     default: {
       const type = ['number', 'date', 'time', 'url'].includes(f.type) ? f.type : 'text';
@@ -132,6 +141,26 @@ function fieldHtml(f, value, index) {
       return `<label class="field">${label}${help}<input type="${type}" ${name} value="${esc(value)}" ${req} ${list} ${extra}>${datalist}</label>`;
     }
   }
+}
+
+// 複数選択の欄: 選んだ数と、選んだものの一覧（押すと外れる）をいつも最新にする
+function setupMulti(box) {
+  const inputs = [...box.querySelectorAll('.chipgroup input')];
+  const chosen = box.querySelector('.chosen');
+  const update = () => {
+    const checked = inputs.filter(i => i.checked);
+    box.querySelector('.count').textContent = checked.length ? `（${checked.length}）` : '';
+    if (!chosen) return;
+    chosen.innerHTML = checked.map(i => `<button type="button" class="chip on" data-value="${esc(i.value)}"
+      aria-label="${esc(i.value)}を外す">${esc(i.value)} ×</button>`).join('');
+  };
+  inputs.forEach(i => { i.onchange = update; });
+  if (chosen) chosen.onclick = event => {
+    const button = event.target.closest('button[data-value]');
+    const input = button && inputs.find(i => i.value === button.dataset.value);
+    if (input) { input.checked = false; update(); }
+  };
+  update();
 }
 
 // "A、B, C" → ['A', 'B', 'C']（昔の手書きはカンマ区切りもある）
@@ -144,6 +173,8 @@ function collectField(form, f) {
   switch (f.type) {
     case 'checkbox':
       return els[0].checked;
+    case 'file':
+      return els[0].files[0] || '';
     case 'radio':
       return (els.find(e => e.checked) || {}).value || '';
     case 'multi': {
@@ -171,7 +202,7 @@ async function handlePhoto(form, input) {
       now.innerHTML = '<span class="sub">仮データのあいだは写真は保存されません</span>';
     } else {
       box.querySelector('input[type=hidden]').value = result.url;
-      now.innerHTML = outLink(result.url, 'アップロードした写真を見る');
+      now.innerHTML = outLink(result.url, '写真を見る');
     }
   } catch (e) {
     now.innerHTML = `<span class="error">${esc(e.message)}</span>`;
@@ -221,4 +252,14 @@ function memberNames(data, { includeOB = false } = {}) {
   const active = activeMembers(data).map(m => m.名前);
   if (!includeOB) return active;
   return [...active, ...data.メンバー.filter(m => isOB(m, data)).map(m => m.名前)];
+}
+
+// 練習ログの参加者用: 期ごとに分けたメンバー（現役は期の古い順、最後にOB）
+function memberGroups(data) {
+  const active = activeMembers(data);
+  const groups = uniqueValues(active, '期').sort(termOrder)
+    .map(term => [term, sortMembers(active.filter(m => m.期 === term)).map(m => m.名前)]);
+  const obs = sortMembers(data.メンバー.filter(m => isOB(m, data))).map(m => m.名前);
+  if (obs.length) groups.push(['OB', obs]);
+  return groups;
 }

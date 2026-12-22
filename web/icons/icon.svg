@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- 早稲田マリンのアイコン。紺の地に、帆を張ったヨットと波 -->
+  <!-- 早稲田マリンのアイコン。紺の地に、帆を張ったヨットと波。上下の余白をそろえるため全体を4だけ上げている -->
   <rect width="100" height="100" fill="#12324f"/>
-  <path d="M52 18 L52 64 L75 64 Z" fill="#ffffff"/>
-  <path d="M48 27 L48 64 L30 64 Z" fill="#9cc3e6"/>
-  <path d="M27 68 L77 68 L71 76 L33 76 Z" fill="#ffffff"/>
-  <path d="M22 83 q7 -5 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#9cc3e6" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(0 -4)">
+    <path d="M52 18 L52 64 L75 64 Z" fill="#ffffff"/>
+    <path d="M48 27 L48 64 L30 64 Z" fill="#9cc3e6"/>
+    <path d="M27 68 L77 68 L71 76 L33 76 Z" fill="#ffffff"/>
+    <path d="M22 83 q7 -5 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#9cc3e6" stroke-width="3" stroke-linecap="round"/>
+  </g>
 </svg>

@@ -50,6 +50,7 @@ function checkSettings() {
   safely(() => console.log('ログブック: ' + DocumentApp.openById(prop('LOGBOOK_DOC_ID')).getName()), 'ログブックを開けません');
   safely(() => console.log('動画の置き場所: ' + DriveApp.getFolderById(prop('VIDEO_ROOT_FOLDER_ID')).getName()), '動画の置き場所を開けません');
   safely(() => console.log('写真の保存先: ' + DriveApp.getFolderById(prop('PHOTO_FOLDER_ID')).getName()), '写真の保存先を開けません');
+  console.log('資料の保存先: ' + (prop('DOCS_FOLDER_ID') ? '設定済み' : '最初のアップロードでマイドライブに「資料」フォルダを作ります'));
 }
 
 function openOrCreateBook(key, title) {

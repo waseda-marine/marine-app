@@ -121,6 +121,8 @@ function saveRecord(name, record, role) {
   if (name === '出欠') return saveAttendance(record);
 
   const sheet = sheetFor(name);
+  // Config.js に足した列がシートにまだなければ、右端に足してから書く（setup を実行し直さなくてよい）
+  if (def.cols.some(c => headerOf(sheet).indexOf(c) < 0)) prepareSheet(bookFor(def), name, def);
   const header = headerOf(sheet);
   const rowIndex = record.ID ? findRow(sheet, header, record.ID) : -1;
   if (record.ID && rowIndex < 0) throw new Error('対象の行が見つかりません。ほかの人が削除した可能性があります。');
