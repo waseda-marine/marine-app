@@ -81,6 +81,7 @@ function dayDetail(data, day) {
       ${e.開始 ? `<p class="sub">${esc(e.開始)}〜${esc(e.終了)}</p>` : ''}
       ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}
       ${attendance(data, e)}`, 'この日の予定はありません。')}
+    ${events.length ? '' : addButton('event-add', '＋ 予定を追加', { day })}
     ${video ? `<p>${outLink(video.フォルダURL, 'この日の動画フォルダを開く', 'button')}</p>` : ''}
     <h2>練習ログ</h2>
     ${logs.map(l => `<div class="card log">
@@ -176,6 +177,8 @@ function logForm(data, log) {
   });
 }
 
+// 予定を追加するボタンは、予定が1つもない日にだけ出す
+ACTIONS['event-add'] = (d, data) => eventForm(data, { 日付: d.day });
 ACTIONS['event-edit'] = (d, data) => eventForm(data, data.予定.find(e => e.ID === d.id) || {});
 ACTIONS['answer'] = (d, data) => answerForm(data, data.予定.find(e => e.ID === d.id) || {}, d.name || myName());
 ACTIONS['log-add'] = (d, data) => {
