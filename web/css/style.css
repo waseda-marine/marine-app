@@ -133,7 +133,7 @@ button.button { border: 0; font: inherit; font-weight: 700; min-height: 44px; cu
 button.button:disabled { opacity: .6; }
 
 /* ---- 資料 ---- */
-.crumbs { font-size: 14px; margin-bottom: 12px; }
+.crumbs { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
 
 /* ---- 追加・編集のボタン ---- */
 .right { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -283,3 +283,23 @@ label.chip input:focus-visible + span { outline: 3px solid #f0a500; outline-offs
 
 /* ---- 船管理のセール（メイン・ジブ・スピン） ---- */
 dl.sails dt { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 6px; }
+
+/* ---- 資料の「ファイルを追加」（青・紙の絵）と「フォルダを作る」（黄・フォルダの絵） ---- */
+.iconbutton {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 700; border-radius: 8px;
+}
+.iconbutton.file { color: var(--blue); background: var(--blue-bg); border: 1px solid var(--blue); }
+.iconbutton.folder { color: var(--orange); background: var(--orange-bg); border: 1px solid #c98a2e; }
+.iconbutton:active { filter: brightness(.92); }
+
+/* ---- 通信中の帯（ヘッダーの下）と、押したときの手ごたえ ---- */
+.topbar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px;
+  background: linear-gradient(90deg, transparent, #f0a500, transparent); background-size: 40% 100%;
+  background-repeat: no-repeat; opacity: 0; transition: opacity .2s;
+}
+body.busy .topbar::after { opacity: 1; animation: busy 1s linear infinite; }
+@keyframes busy { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.tiles a:active, .rowlink:active, .list a:active, .tabs a:active, .tabbar a:active, .banner:active, .cal a:active { background: #e3e9ee; }
+.mini:active, .add:active, .chip:active { filter: brightness(.92); }

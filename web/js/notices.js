@@ -10,7 +10,7 @@ function noticesScreen(data) {
     html: (officer ? addButton('notice-add', '＋ お知らせを投稿') : '') + list(sortedNotices(data), n => `
       <div class="row"><span class="name">${esc(n.タイトル)}</span>${officer ? actionButton('notice-edit', '編集', { id: n.ID }) : ''}</div>
       <p class="pre">${esc(n.本文)}</p>
-      <p class="sub">${esc(shortDate(n.投稿日時))} ${esc(n.投稿者)}${n.更新日時 ? `（${esc(shortDate(n.更新日時))} 更新）` : ''}${
+      <p class="sub">${esc(shortDate(n.投稿日時))} ${esc(n.投稿者)}${
         officer && isTrue(n.バナー表示) ? `　ホームに表示${n.掲載終了日 ? `（${esc(shortDate(n.掲載終了日))}まで）` : ''}` : ''}</p>`,
       'お知らせはまだありません。'),
   };

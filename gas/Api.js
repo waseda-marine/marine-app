@@ -21,13 +21,13 @@ function doPost(e) {
 
     switch (request.action) {
       case 'getAll':
-        return toJson({ ok: true, role: role, data: readAll(role) });
+        return toJson({ ok: true, role: role, data: cachedReadAll(role) });
       case 'save':
-        return toJson(withLock(() => saveRecord(request.sheet, request.record || {}, role)));
+        return toJson(withFreshData(withLock(() => saveRecord(request.sheet, request.record || {}, role)), role));
       case 'remove':
-        return toJson(withLock(() => removeRecord(request.sheet, request.id, role)));
+        return toJson(withFreshData(withLock(() => removeRecord(request.sheet, request.id, role)), role));
       case 'answer':
-        return toJson(withLock(() => saveAttendance(request.record || {})));
+        return toJson(withFreshData(withLock(() => saveAttendance(request.record || {})), role));
       case 'uploadPhoto':
         return toJson(uploadPhoto(request.file || {}));
       case 'uploadFile':
@@ -62,4 +62,11 @@ function prop(name) {
 
 function formatNow(pattern) {
   return Utilities.formatDate(new Date(), TIME_ZONE, pattern);
+}
+
+// 書き込んだあと、キャッシュを捨てて最新の全データを返事に入れる（画面が読み直しのためにもう1回呼ばなくてよい）
+function withFreshData(result, role) {
+  clearDataCache();
+  result.data = cachedReadAll(role);
+  return result;
 }

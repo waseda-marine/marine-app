@@ -34,7 +34,7 @@ function boatsScreen(data, [selected]) {
     <h2>${label}</h2>
     <div class="card"><div class="row"><p class="pre grow">${esc(boat[column] || '記録なし')}</p>${actionButton('boat-edit', '編集', { id: boat.ID, column })}</div>
       ${i === 0 && boat.備考 ? `<p class="sub pre">${esc(boat.備考)}</p>` : ''}
-      ${i === 0 && boat.更新日 ? `<p class="sub">更新: ${esc(shortDate(boat.更新日))}</p>` : ''}</div>`).join('');
+      </div>`).join('');
 
   return {
     title: '船管理',

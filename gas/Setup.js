@@ -29,13 +29,20 @@ function setup() {
   console.log('幹部専用: ' + officer.getUrl());
 }
 
-// 毎日早朝の自動処理（動画フォルダの補充）を登録する。1回だけ実行すればよい
+// 自動処理を登録する。1回だけ実行すればよい（もう一度実行しても重複しない）
+// ・毎日5時: 動画フォルダの補充
+// ・スプレッドシートを直接編集したとき: アプリのキャッシュを捨てる（すぐアプリに反映されるように）
 function installTriggers() {
   ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'dailyJob')
+    .filter(t => ['dailyJob', 'clearDataCache'].indexOf(t.getHandlerFunction()) >= 0)
     .forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('dailyJob').timeBased().everyDays(1).atHour(5).inTimezone(TIME_ZONE).create();
-  console.log('毎日5時の自動処理を登録しました。');
+  ['SPREADSHEET_ID', 'OFFICER_SPREADSHEET_ID'].forEach(key => {
+    if (!prop(key)) return;
+    ScriptApp.newTrigger('clearDataCache').forSpreadsheet(prop(key)).onEdit().create();
+    ScriptApp.newTrigger('clearDataCache').forSpreadsheet(prop(key)).onChange().create();
+  });
+  console.log('毎日5時の自動処理と、シートを直接編集したときの処理を登録しました。');
 }
 
 // 設定の確認。パスコードそのものは表示しない

@@ -1,5 +1,5 @@
 // 整備: 状態で色分けした一覧。船の破損・修理もここで管理する
-// 一覧は項目・メモ・対象・状態だけ。押すと詳細（担当・更新日・ボタン）が開く
+// 一覧は項目・メモ・対象・状態だけ。押すと詳細（担当・ボタン）が開く。更新日はシートにだけ残し、画面には出さない
 const TASK_COLORS = { Do: 'red', Doing: 'blue', Done: 'green' };
 const TASK_STATES = ['Do', 'Doing', 'Done'];
 const TASK_TARGETS = ['1110', '1051', '1152', 'うみなり', '備品', 'その他'];
@@ -61,7 +61,6 @@ function taskScreen(data, [id, from = '']) {
         ${item('報告者', s.報告者)}
         ${item('発見日', s.発見日 && shortDate(s.発見日))}
         ${item('完了日', s.完了日 && shortDate(s.完了日))}
-        <dt>更新</dt><dd>${esc(shortDate(s.更新日) || '—')}</dd>
       </dl>
       ${s.写真URL ? `<p>${outLink(s.写真URL, '写真を見る')}</p>` : ''}
       <div class="actions">${actionButton('task-edit', '編集', { id: s.ID, back })}${next

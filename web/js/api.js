@@ -28,12 +28,29 @@ function currentRole() {
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(ROLE_KEY);
+  localStorage.removeItem(DATA_KEY);
   cachedData = null;
 }
 
 class ApiError extends Error {}
 
+// 通信中は画面の上に細い帯を出す（押せたのか待っているのか分かるように）
+let callsInFlight = 0;
+function setBusy(diff) {
+  callsInFlight += diff;
+  document.body.classList.toggle('busy', callsInFlight > 0);
+}
+
 async function callApi(action, params = {}) {
+  setBusy(1);
+  try {
+    return await callApiOnce(action, params);
+  } finally {
+    setBusy(-1);
+  }
+}
+
+async function callApiOnce(action, params) {
   let response;
   try {
     response = await fetch(API_URL, {
@@ -59,39 +76,90 @@ async function callApi(action, params = {}) {
 async function login(passcode) {
   if (isSampleMode()) return;
   const result = await callApi('login', { passcode });
+  localStorage.removeItem(DATA_KEY);
+  cachedData = null;
   localStorage.setItem(TOKEN_KEY, result.token);
   localStorage.setItem(ROLE_KEY, result.role);
 }
 
-// 全データ。1分以内に読んだものがあればそれを使う。書き込んだあとは読み直す
+// ---- 全データ ----
+// 速く開くために、最後に読んだデータを端末に保存しておき、まずそれで画面を出す。
+// 30秒より古ければ、裏で最新を読み、変わっていたら onFreshData を呼ぶ（app.js が画面を描き直す）。
+// 書き込んだときは、サーバーが返事に最新の全データを入れてくるので、読み直しはいらない。
+const DATA_KEY = 'marine-data';
+const FRESH_MS = 30 * 1000;
+let refreshing = null;
+let onFreshData = () => {};
+
+function restoreData() {
+  if (cachedData) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
+    if (saved && saved.role === localStorage.getItem(ROLE_KEY)) {
+      cachedData = saved.data;
+      cachedAt = saved.at;
+    }
+  } catch {
+    localStorage.removeItem(DATA_KEY);
+  }
+}
+
+function storeData(data, role) {
+  if (role) localStorage.setItem(ROLE_KEY, role);
+  cachedData = data;
+  cachedAt = Date.now();
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify({ role: currentRole(), at: cachedAt, data }));
+  } catch {
+    // 端末の保存場所が足りないときは、保存せずに続ける
+  }
+}
+
+async function fetchAll() {
+  const result = await callApi('getAll');
+  const changed = JSON.stringify(result.data) !== JSON.stringify(cachedData);
+  storeData(result.data, result.role);
+  return changed;
+}
+
 async function loadData({ force = false } = {}) {
   if (isSampleMode()) return sampleView();
-  if (!force && cachedData && Date.now() - cachedAt < 60 * 1000) return cachedData;
-  const result = await callApi('getAll');
-  localStorage.setItem(ROLE_KEY, result.role);
-  cachedData = result.data;
-  cachedAt = Date.now();
+  restoreData();
+  if (force || !cachedData) {
+    await fetchAll();
+    return cachedData;
+  }
+  if (Date.now() - cachedAt > FRESH_MS && !refreshing) {
+    refreshing = fetchAll()
+      .then(changed => { if (changed) onFreshData(); })
+      // 電波が悪いときなどは、保存してあるデータのまま。ログインが切れたときはログイン画面にする
+      .catch(() => { if (!isLoggedIn()) onFreshData(); })
+      .finally(() => { refreshing = null; });
+  }
   return cachedData;
 }
 
 // ---- 書き込み。どれも { warning } を返す（ログブックを直せなかったときなどの注意） ----
 
-async function saveRecord(sheet, record) {
-  const result = isSampleMode() ? sampleSave(sheet, record) : await callApi('save', { sheet, record });
-  cachedData = null;
+function afterWrite(result) {
+  if (result && result.data) storeData(result.data);
+  else cachedData = null;
   return result;
+}
+
+async function saveRecord(sheet, record) {
+  if (isSampleMode()) return sampleSave(sheet, record);
+  return afterWrite(await callApi('save', { sheet, record }));
 }
 
 async function removeRecord(sheet, id) {
-  const result = isSampleMode() ? sampleRemove(sheet, id) : await callApi('remove', { sheet, id });
-  cachedData = null;
-  return result;
+  if (isSampleMode()) return sampleRemove(sheet, id);
+  return afterWrite(await callApi('remove', { sheet, id }));
 }
 
 async function answerAttendance(record) {
-  const result = isSampleMode() ? sampleAnswer(record) : await callApi('answer', { record });
-  cachedData = null;
-  return result;
+  if (isSampleMode()) return sampleAnswer(record);
+  return afterWrite(await callApi('answer', { record }));
 }
 
 async function uploadPhoto(file) {

@@ -98,6 +98,12 @@ async function render(options = {}) {
   }
 }
 
+// 裏で読んだ最新データが届いたら描き直す。フォームを開いている・入力中のときは邪魔をしない（次に画面を開いたときに反映）
+onFreshData = () => {
+  const active = document.activeElement;
+  const typing = active && active.closest('#main') && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName);
+  if (!document.getElementById('sheet').open && !typing) render({ keepPosition: true });
+};
 document.getElementById('logout').onclick = () => {
   if (confirm('ログアウトしますか？')) {
     logout();

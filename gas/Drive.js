@@ -11,6 +11,7 @@ function ensureVideoFolder(ymd, category) {
   if (!rootId) return '動画フォルダの置き場所（VIDEO_ROOT_FOLDER_ID）が設定されていません。';
   const yearFolder = findOrCreateFolder(DriveApp.getFolderById(rootId), '練習動画' + m[1]);
   const dayFolder = findOrCreateFolder(yearFolder, m[2] + '.' + m[3]);
+  shareByLink(dayFolder);
 
   const def = SHEETS['動画フォルダ'];
   const sheet = sheetFor('動画フォルダ');
@@ -32,6 +33,7 @@ function dailyJob() {
       if (warning) console.warn(event.日付 + ': ' + warning);
     });
   });
+  clearDataCache();
 }
 
 // 備品の写真を「マリン備品写真」フォルダに保存して、URLを返す
@@ -44,6 +46,7 @@ function uploadPhoto(file) {
   const name = String(file.name || '写真').replace(/[\\/:*?"<>|]/g, '_').slice(0, 100);
   const saved = DriveApp.getFolderById(folderId)
     .createFile(Utilities.newBlob(bytes, file.mimeType, formatNow('yyyyMMdd-HHmmss') + '_' + name));
+  shareByLink(saved);
   return { ok: true, url: saved.getUrl() };
 }
 
@@ -66,6 +69,8 @@ function uploadFile(file, place, role) {
   const name = String(file.name || 'ファイル').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
   const folder = withLock(() => uploadFolder(target));
   const saved = folder.createFile(Utilities.newBlob(bytes, mimeType, name));
+  // 資料はアプリから開けるよう「リンクを知っている全員が閲覧可」にする。引継ぎ（幹部専用）はしない
+  if (!target.officer) shareByLink(saved);
   return { ok: true, url: saved.getUrl(), type: fileTypeOf(mimeType) };
 }
 
@@ -85,4 +90,49 @@ function fileTypeOf(mimeType) {
   if (/sheet|excel/.test(mimeType)) return 'シート';
   if (/presentation|powerpoint/.test(mimeType)) return 'スライド';
   return 'その他';
+}
+
+// ---- 共有設定 ----
+// アプリから開くDriveのファイル・フォルダは「リンクを知っている全員が閲覧可」にする。
+// そうしないと、部のアカウントで共有されていない人は「権限が必要です」になる。
+// 引継ぎ（幹部専用）のファイルにはこれを使わない。
+
+function shareByLink(item) {
+  try {
+    if (item.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) {
+      item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    }
+    return true;
+  } catch (error) {
+    console.warn('共有設定を変えられませんでした: ' + item.getName() + '（' + error.message + '）');
+    return false;
+  }
+}
+
+// Driveのアドレスから、ファイルかフォルダを取り出す。Drive以外のアドレスなら null
+function driveItemFromUrl(url) {
+  const m = String(url || '').match(/\/(?:d|folders)\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/);
+  if (!m) return null;
+  try { return DriveApp.getFileById(m[1]); } catch (e) { /* フォルダかもしれない */ }
+  try { return DriveApp.getFolderById(m[1]); } catch (e) { return null; }
+}
+
+// すでに登録されているファイル・フォルダの共有設定を一度に直す（Apps Script のエディタで1回実行する）。
+// 対象: 資料、備品と整備の写真、練習動画の日付フォルダ。引継ぎ資料は対象にしない
+function fixSharing() {
+  const targets = [];
+  readSheet('資料').forEach(r => targets.push(['資料', r.タイトル, r.URL]));
+  readSheet('備品').forEach(r => r.写真URL && targets.push(['備品の写真', r.品名, r.写真URL]));
+  readSheet('整備').forEach(r => r.写真URL && targets.push(['整備の写真', r.項目, r.写真URL]));
+  readSheet('動画フォルダ').forEach(r => targets.push(['動画フォルダ', r.日付, r.フォルダURL]));
+  let changed = 0;
+  const failed = [];
+  targets.forEach(([kind, name, url]) => {
+    const item = driveItemFromUrl(url);
+    if (!item) return; // Drive以外のリンクや、開けないもの
+    if (shareByLink(item)) changed++;
+    else failed.push(kind + '「' + name + '」');
+  });
+  console.log('共有設定を確認・変更しました: ' + changed + '件');
+  if (failed.length) console.log('★変えられなかったもの（持ち主が別のアカウントなど。Driveで持ち主が共有設定を変えてください）:\n' + failed.join('\n'));
 }

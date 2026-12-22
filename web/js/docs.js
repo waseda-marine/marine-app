@@ -53,12 +53,23 @@ function folderScreen(data, route, folderId) {
     back: current && (current.親フォルダID ? link(route, current.親フォルダID) : link(route)),
     html: `
       ${current ? `<p class="crumbs"><a href="${link(route)}">${set.name}</a>${crumbs}</p>` : ''}
-      <div class="actions spaced">${actionButton('file-add', '＋ ファイル', { route, folder: here })}${actionButton('folder-add', '＋ フォルダ', { route, folder: here })}${
+      <div class="actions spaced">${iconButton('file-add', 'file', 'ファイルを追加', { route, folder: here })}${iconButton('folder-add', 'folder', 'フォルダを作る', { route, folder: here })}${
         current ? actionButton('folder-edit', 'このフォルダを編集', { route, id: here }) : ''}</div>
       ${children.length ? folderList : ''}
       ${inside.length ? '<h2>ファイル</h2>' + fileList : ''}
       ${!children.length && !inside.length ? '<p class="empty">このフォルダにはまだ何もありません。</p>' : ''}`,
   };
+}
+
+// 「ファイルを追加」「フォルダを作る」のボタン。絵と色で見分けられるようにする
+const BUTTON_ICONS = {
+  file: '<path d="M6 2h8l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  folder: '<path d="M3 6h7l2 2h9v11H3z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+};
+function iconButton(action, icon, label, data) {
+  const attrs = Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+  return `<button type="button" class="iconbutton ${icon}" data-action="${action}"${attrs}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${BUTTON_ICONS[icon]}</svg>${esc(label)}</button>`;
 }
 
 // ファイルを追加: 端末から選ぶ → アップロード → 今開いているフォルダに登録

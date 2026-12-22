@@ -56,6 +56,10 @@ function openForm({ title, fields, values = {}, submitLabel = '保存', onSubmit
   const run = async (task, message) => {
     error.textContent = '';
     buttons().forEach(b => { b.disabled = true; });
+    // 押したボタンに「保存中…」などを出す（待っていることが分かるように）
+    const submitButton = form.querySelector(message === '削除しました' ? '[data-delete]' : 'button[type=submit]');
+    const label = submitButton.textContent;
+    submitButton.textContent = message === '削除しました' ? '削除中…' : '保存中…';
     try {
       const result = await task();
       dialog.close();
@@ -64,6 +68,7 @@ function openForm({ title, fields, values = {}, submitLabel = '保存', onSubmit
     } catch (e) {
       error.textContent = e.message;
       buttons().forEach(b => { b.disabled = false; });
+      submitButton.textContent = label;
     }
   };
 
