@@ -6,6 +6,7 @@ const EVENT_TYPES = {
   'レース': ['red', 'レース'],
   '整備': ['orange', '整備'],
   '合宿': ['green', '合宿'],
+  '座学': ['purple', '座学'], // 練習ではないので、動画フォルダは作らない（gas/Config.js の VIDEO_CATEGORIES に入れていない）
 };
 // 以前のカテゴリ名。表示や編集では「練習」として扱う
 const OLD_CATEGORIES = { '全体練習': '練習', 'レース練習': '練習' };
@@ -81,7 +82,7 @@ function dayDetail(data, day) {
       ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}
       ${attendance(data, e)}`, 'この日の予定はありません。')}
     ${events.length ? '' : addButton('event-add', '＋ 予定を追加', { day })}
-    ${video ? `<p>${outLink(video.フォルダURL, 'この日の動画フォルダを開く', 'button')}</p>` : ''}
+    ${video ? `<p class="video">${outLink(video.フォルダURL, 'この日の動画フォルダを開く', 'button')}</p>` : ''}
     <h2>練習ログ</h2>
     ${logs.map(l => `<div class="card log">
       <div class="row"><span class="name">${esc(l.活動種別)}</span>${actionButton('log-edit', '編集', { id: l.ID })}</div>

@@ -39,7 +39,7 @@ function taskItem(s) {
   return `<a class="rowlink" href="${link('task', s.ID, location.hash || '#/maintenance')}">
     <span class="row"><span class="name">${esc(s.項目)}</span>${badge(s.状態, TASK_COLORS[s.状態])}</span>
     ${s.メモ ? `<span class="pre clamp">${esc(s.メモ)}</span>` : ''}
-    ${s.対象 ? `<span class="tags">${badge(s.対象)}</span>` : ''}</a>`;
+    ${s.対象 || s.写真URL ? `<span class="tags">${s.対象 ? badge(s.対象) : ''}${s.写真URL ? ' ' + badge('写真あり') : ''}</span>` : ''}</a>`;
 }
 
 // 整備項目の詳細。アドレスは #/task/ID/戻り先
@@ -62,7 +62,7 @@ function taskScreen(data, [id, from = '']) {
         ${item('発見日', s.発見日 && shortDate(s.発見日))}
         ${item('完了日', s.完了日 && shortDate(s.完了日))}
       </dl>
-      ${s.写真URL ? `<p>${outLink(s.写真URL, '写真を見る')}</p>` : ''}
+      ${photoView(s.写真URL)}
       <div class="actions">${actionButton('task-edit', '編集', { id: s.ID, back })}${next
         ? actionButton('task-advance', `${next} にする`, { id: s.ID, next }) : ''}</div></div>`,
   };

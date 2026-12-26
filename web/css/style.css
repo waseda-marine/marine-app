@@ -303,3 +303,33 @@ body.busy .topbar::after { opacity: 1; animation: busy 1s linear infinite; }
 @keyframes busy { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 .tiles a:active, .rowlink:active, .list a:active, .tabs a:active, .tabbar a:active, .banner:active, .cal a:active { background: #e3e9ee; }
 .mini:active, .add:active, .chip:active { filter: brightness(.92); }
+
+/* ---- 写真（見本と「写真を見る」、フォームの写真欄） ---- */
+.photo-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+.photo-link img {
+  width: 72px; height: 72px; object-fit: cover; border-radius: 6px;
+  border: 1px solid var(--line); background: #e3e9ee;
+}
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-pick { display: inline-flex; align-items: center; }
+.photo-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.photo-pick:focus-within { outline: 3px solid #f0a500; outline-offset: 2px; }
+
+/* ---- ボタンの境界をはっきりさせる（ホームのタイル、下のタブ、小さいボタン） ---- */
+.tiles a {
+  border: 1.5px solid #9fb0c0; box-shadow: 0 2px 4px rgba(10, 25, 40, .14);
+}
+.tabbar { border-top: 1.5px solid #9fb0c0; box-shadow: 0 -2px 6px rgba(10, 25, 40, .08); }
+.tabbar a { color: #4a5866; }
+.tabbar a[aria-current] {
+  color: #fff; background: var(--navy); font-weight: 700; box-shadow: none;
+}
+.mini { border-color: #6f7f8f; box-shadow: 0 1px 2px rgba(10, 25, 40, .12); }
+.add { border-width: 1.5px; box-shadow: 0 1px 3px rgba(10, 25, 40, .1); }
+.list > li, .card { border-color: #c9d3dc; }
+
+/* ---- 予定表: 出欠まわりと動画ボタンの間隔 ---- */
+.attendance > * + * { margin-top: 20px; }
+.attendance .mini.primary { margin-top: 20px; }
+.attendance details summary { padding: 12px 0; }
+.video { margin: 20px 0 8px; }

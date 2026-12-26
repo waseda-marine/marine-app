@@ -16,6 +16,7 @@ function homeScreen(data) {
     ['docs', '資料'],
   ];
   if (currentRole() === '幹部' && data.引継ぎ資料) tiles.push(['handover', '引継ぎ']);
+  tiles.push(['notices', 'お知らせ']); // 0件でも出す。バナーからも同じ一覧へ行ける
 
   return {
     title: '早稲田マリン',

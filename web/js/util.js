@@ -71,3 +71,18 @@ function matches(text, query) {
   const target = normalize(text);
   return normalize(query).split(/\s+/).every(word => target.includes(word));
 }
+
+// Driveのアドレスから、ファイルのIDを取り出す。Drive以外なら ''
+function driveFileId(url) {
+  const m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/);
+  return m ? m[1] : '';
+}
+
+// 写真の小さな見本と「写真を見る」。押すとDriveで写真が開く。
+// 見本はDriveの縮小画像を使う（リンク共有の写真だけ出る。出ないときは見本を消して文字だけにする）
+function photoView(url) {
+  if (!/^https:\/\//.test(url || '')) return '';
+  const id = driveFileId(url);
+  return `<a class="photo-link" href="${esc(url)}" target="_blank" rel="noopener">${id
+    ? `<img src="https://drive.google.com/thumbnail?id=${esc(id)}&amp;sz=w320" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>写真を見る</span></a>`;
+}

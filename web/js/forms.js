@@ -93,6 +93,9 @@ function openForm({ title, fields, values = {}, submitLabel = '保存', onSubmit
     if (confirm(deleteMessage || 'この項目を削除しますか？')) run(onDelete, '削除しました');
   };
   form.querySelectorAll('.photo input[type=file]').forEach(input => { input.onchange = () => handlePhoto(form, input); });
+  form.querySelectorAll('[data-photo-remove]').forEach(button => {
+    button.onclick = () => setPhoto(button.closest('.photo'), '');
+  });
   form.querySelectorAll('.multi').forEach(setupMulti);
   if (onMount) onMount(form);
   dialog.showModal();
@@ -136,10 +139,14 @@ function fieldHtml(f, value, index) {
     case 'file':
       return `<label class="field">${label}${help}<input type="file" ${name} ${f.accept ? `accept="${esc(f.accept)}"` : ''}></label>`;
     case 'photo':
+      // 写真は任意。選ぶ・差し替える・外すができる（外してもDriveのファイル自体は消さない）
       return `<div class="field photo">${label}${help}
         <input type="hidden" ${name} value="${esc(value)}">
-        <span class="photo-now">${value ? outLink(value, '写真を見る') : '<span class="sub">写真なし</span>'}</span>
-        <input type="file" accept="image/*" aria-label="写真を選ぶ"></div>`;
+        <div class="photo-now">${photoView(value) || '<span class="sub">写真なし</span>'}</div>
+        <div class="photo-actions">
+          <label class="mini photo-pick"><input type="file" accept="image/*"><span>${value ? '写真を差し替える' : '写真を選ぶ'}</span></label>
+          <button type="button" class="mini" data-photo-remove ${value ? '' : 'hidden'}>写真を外す</button>
+        </div></div>`;
     default: {
       const type = ['number', 'date', 'time', 'url'].includes(f.type) ? f.type : 'text';
       const extra = type === 'number' ? 'inputmode="numeric"' : '';
@@ -206,14 +213,22 @@ async function handlePhoto(form, input) {
     if (!result.url) {
       now.innerHTML = '<span class="sub">仮データのあいだは写真は保存されません</span>';
     } else {
-      box.querySelector('input[type=hidden]').value = result.url;
-      now.innerHTML = outLink(result.url, '写真を見る');
+      setPhoto(box, result.url);
     }
   } catch (e) {
     now.innerHTML = `<span class="error">${esc(e.message)}</span>`;
   } finally {
     delete form.dataset.uploading;
+    input.value = '';
   }
+}
+
+// 写真欄の中身を入れ替える（url が空なら写真なし）
+function setPhoto(box, url) {
+  box.querySelector('input[type=hidden]').value = url;
+  box.querySelector('.photo-now').innerHTML = photoView(url) || '<span class="sub">写真なし</span>';
+  box.querySelector('.photo-pick span').textContent = url ? '写真を差し替える' : '写真を選ぶ';
+  box.querySelector('[data-photo-remove]').hidden = !url;
 }
 
 async function shrinkPhoto(file) {

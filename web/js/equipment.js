@@ -40,6 +40,7 @@ function equipmentItem(b, data) {
   return `
     <div class="row"><span class="name">${esc(b.品名)}</span>${hasCount ? badge(`数量 ${b.数量}`) : ''}</div>
     ${b.保管場所 ? `<p class="sub">${esc(b.保管場所)}</p>` : ''}
+    ${photoView(b.写真URL)}
     ${out.map(k => `<p class="row">${badge('持出中', 'orange')}<span class="grow">${esc(k.持出者)} ${esc(shortDate(k.持出日))}から${
       k.返却予定日 ? `（${esc(shortDate(k.返却予定日))}まで）` : ''}</span>${actionButton('equipment-return', '返却', { id: k.ID, name: b.品名 })}</p>`).join('')}
     <div class="actions">${actionButton('equipment-edit', '編集', { id: b.ID })}${actionButton('equipment-checkout', '持ち出す', { id: b.ID })}${actionButton('equipment-report', '整備に追加', { id: b.ID })}</div>`;
