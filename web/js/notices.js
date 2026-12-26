@@ -47,7 +47,7 @@ function noticeForm(data, notice) {
       { name: '本文', type: 'textarea', rows: 5 },
       { name: '投稿者', suggest: memberNames(data), value: myName() || '幹部' },
       { name: 'バナー表示', label: 'ホームの上部に表示する', type: 'checkbox', value: true },
-      { name: '掲載終了日', type: 'date', help: 'この日までホームに表示します。空欄ならずっと表示' },
+      { name: '掲載終了日', type: 'date' },
     ],
     onSubmit: values => saveRecord('お知らせ', { ...values, ID: notice.ID }),
     onDelete: notice.ID && (() => removeRecord('お知らせ', notice.ID)),

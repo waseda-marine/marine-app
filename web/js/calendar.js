@@ -108,7 +108,7 @@ function attendance(data, event) {
     <div class="tally-grid">${groups.map(([mark, color, people]) => `<div class="tally-cell ${color}">
       <span class="tally-mark">${esc(mark)}</span><span class="tally-count">${people.length}<small>人</small></span></div>`).join('')}</div>
     ${actionButton('answer', '出欠を回答する', { id: event.ID, name: myName() }, 'button wide')}
-    <details class="attend-list"><summary>出欠を見る（名前を押すとその人の回答を直せます）</summary><dl class="attend">${groups.filter(g => g[2].length).map(([mark, color, people]) => `
+    <details class="attend-list"><summary>出欠を見る</summary><dl class="attend">${groups.filter(g => g[2].length).map(([mark, color, people]) => `
       <dt>${badge(mark, color)} ${people.length}人</dt>
       <dd class="chips">${people.map(({ member, answer }) => `<button type="button" class="chip" data-action="answer"
         data-id="${esc(event.ID)}" data-name="${esc(member.名前)}">${esc(member.名前)}${answer && answer.メモ

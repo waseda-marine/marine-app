@@ -16,7 +16,8 @@ function sheetFor(name) {
   const def = SHEETS[name];
   if (!def) throw new Error('知らないシートです: ' + name);
   const sheet = bookFor(def).getSheetByName(name);
-  if (!sheet) throw new Error('シート「' + name + '」が見つかりません。setup を実行してください。');
+  // Config.js に足したばかりのシートがまだなければ、その場で作る（setup を実行し直さなくてよい）
+  if (!sheet) return prepareSheet(bookFor(def), name, def);
   return sheet;
 }
 
@@ -175,6 +176,9 @@ function fillAutomaticColumns(name, row, old) {
     case '引継ぎ資料':
       if (!old && !row.追加日) row.追加日 = today;
       break;
+    case '備品の削除した選択肢':
+      if (!old && !row.削除日) row.削除日 = today;
+      break;
   }
 }
 
@@ -191,13 +195,15 @@ function validate(name, row) {
     '資料フォルダ': ['フォルダ名'],
     '資料': ['タイトル', 'URL'],
     'お知らせ': ['タイトル'],
+    '備品の削除した選択肢': ['項目', '値'],
     'リンク集': ['表示名', 'URL'],
     '引継ぎフォルダ': ['フォルダ名'],
     '引継ぎ資料': ['タイトル', 'URL'],
   }[name] || [];
   const missing = required.filter(c => String(row[c] === undefined ? '' : row[c]).trim() === '');
   if (missing.length) throw new Error(missing.join('・') + ' を入力してください。');
-  ['日付', '活動日', '持出日', '返却予定日', '返却日', '発見日', '完了日', '掲載終了日', '追加日'].forEach(c => {
+  if (name === '備品の削除した選択肢' && ['カテゴリ', '保管場所'].indexOf(String(row.項目)) < 0) throw new Error('項目は カテゴリ か 保管場所 です。');
+  ['日付', '活動日', '持出日', '返却予定日', '返却日', '発見日', '完了日', '掲載終了日', '追加日', '削除日'].forEach(c => {
     if (row[c] && !/^\d{4}-\d{2}-\d{2}$/.test(String(row[c]))) throw new Error(c + ' は 2026-12-13 の形で入力してください。');
   });
 }

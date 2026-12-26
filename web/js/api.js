@@ -189,7 +189,7 @@ function fileTypeOf(mimeType) {
 // ---- 仮データでの動き（サーバーと同じ決まりをまねる） ----
 
 const sampleStore = JSON.parse(JSON.stringify({ ...SAMPLE_DATA, ...SAMPLE_OFFICER_DATA }));
-const OFFICER_ONLY = ['お知らせ', '引継ぎフォルダ', '引継ぎ資料'];
+const OFFICER_ONLY = ['お知らせ', '引継ぎフォルダ', '引継ぎ資料', '備品の削除した選択肢'];
 
 function sampleView() {
   if (currentRole() === '幹部') return sampleStore;
@@ -218,6 +218,7 @@ function sampleSave(sheet, record) {
     row.完了日 = row.状態 === 'Done' ? (old && old.状態 === 'Done' && row.完了日 ? row.完了日 : today) : '';
   }
   if (['メンバー', '艇', 'セール'].includes(sheet)) row.更新日 = today;
+  if (sheet === '備品の削除した選択肢' && !old) row.削除日 = today;
   if (sheet === '練習ログ' || sheet === 'お知らせ') {
     if (old) row.更新日時 = now;
     else row[sheet === '練習ログ' ? '記録日時' : '投稿日時'] = now;

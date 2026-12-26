@@ -39,17 +39,15 @@ function myPageScreen(data) {
         <div class="row my-name"><span class="name big">${esc(name || '未登録')}</span>${me ? badge(me.認定 || '未認定', RANK_COLORS[me.認定] || '') : ''}</div>
         ${name && !me ? '<p class="error">この名前はメンバーにいません。選び直してください。</p>' : ''}
         <label class="field">名前を選ぶ${nameSelect}</label>
-        <p class="sub">この端末に保存されます。出欠の回答などで、最初からこの名前が選ばれます。</p>
       </div>
 
       <h2>自分の出欠</h2>
       ${!name ? '<p class="empty">名前を選ぶと、今後の予定の自分の出欠がここに出ます。</p>'
         : upcoming.length ? `<ul class="list">${myAnswers}</ul>` : '<p class="empty">今後の予定はありません。</p>'}
 
-      <h2>自分用メモ</h2>
+      <h2>メモ</h2>
       <div class="card">
-        <textarea id="my-memo" rows="5" aria-label="自分用メモ">${esc(localStorage.getItem(MY_MEMO_KEY) || '')}</textarea>
-        <p class="sub">この端末だけに保存され、ほかの人には見えません。</p>
+        <textarea id="my-memo" rows="5" aria-label="メモ">${esc(localStorage.getItem(MY_MEMO_KEY) || '')}</textarea>
       </div>
 
       ${isSampleMode() ? '' : '<button type="button" id="logout" class="danger wide">ログアウト</button>'}`,

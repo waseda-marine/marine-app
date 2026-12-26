@@ -413,3 +413,26 @@ body.busy .topbar::after { opacity: 1; animation: busy 1s linear infinite; }
 .event-name.green { background: var(--green-bg); color: var(--green); }
 .event-name.orange { background: var(--orange-bg); color: var(--orange); }
 .event-name.purple { background: var(--purple-bg); color: var(--purple); }
+
+/* ---- お知らせの強調を控えめに（2026-12-26）: バナーは淡い赤、四辺同じ太さ。ホームのボタンはほかと同じ ---- */
+.banner, .banner.unread {
+  border: 1.5px solid #e3a4a4; background: #fdf1f1; box-shadow: 0 1px 4px rgba(120, 30, 30, .1);
+}
+.banner.unread { border-color: #d98585; }
+.banner-head { color: #9b3535; }
+.tiles a.notice-tile {
+  background: var(--card); color: var(--navy); border: 1.5px solid #9fb0c0; font-size: 18px; font-weight: 700;
+}
+
+/* ---- 「出欠を見る」を押しやすく ---- */
+.attendance .attend-list summary { padding: 12px 0; font-size: 16px; font-weight: 700; }
+
+/* ---- 備品の選択肢の整理（幹部） ---- */
+.manage { margin-top: 16px; text-align: center; }
+.option-list { margin-bottom: 8px; }
+.option-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.form h3 { margin: 8px 0 0; font-size: 15px; }
+.danger-mini { color: var(--red); border-color: var(--red); }

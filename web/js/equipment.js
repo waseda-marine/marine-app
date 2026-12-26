@@ -14,7 +14,8 @@ function equipmentScreen(data) {
         <label>保管場所<select id="eq-place">${options('保管場所')}</select></label>
       </div>
       <div id="eq-list" aria-live="polite"></div>
-      ${addButton('equipment-add', '＋ 備品を追加')}`,
+      ${addButton('equipment-add', '＋ 備品を追加')}
+      ${currentRole() === '幹部' ? `<p class="manage">${actionButton('equipment-options', 'カテゴリ・保管場所の選択肢を整理')}</p>` : ''}`,
     // 画面を表示したあとに動く処理
     mount() {
       const text = document.getElementById('eq-text');
@@ -52,9 +53,9 @@ function equipmentForm(data, item) {
     values: item,
     fields: [
       { name: '品名', required: true },
-      { name: 'カテゴリ', type: 'choice', options: [...EQUIPMENT_CATEGORIES, ...uniqueValues(data.備品, 'カテゴリ')] },
+      { name: 'カテゴリ', type: 'choice', options: [...equipmentOptions(data, 'カテゴリ'), item.カテゴリ] },
       { name: '数量', type: 'number' },
-      { name: '保管場所', type: 'choice', options: [...EQUIPMENT_PLACES, ...uniqueValues(data.備品, '保管場所')] },
+      { name: '保管場所', type: 'choice', options: [...equipmentOptions(data, '保管場所'), item.保管場所] },
       { name: '状態' },
       { name: '備考', type: 'textarea' },
       { name: '写真URL', label: '写真', type: 'photo' },
@@ -92,3 +93,56 @@ ACTIONS['equipment-report'] = (d, data) => {
   const item = data.備品.find(b => b.ID === d.id) || {};
   taskForm(data, { 対象: '備品', 項目: `${item.品名 || ''}の修理`, 起票元: item.ID });
 };
+
+// ---- カテゴリ・保管場所の選択肢 ----
+// 選択肢 = 最初から用意した値 ＋ 備品に使われている値 − 幹部が消した値（「備品の削除した選択肢」シート）
+// 消しても備品の値はそのまま残る。その備品の編集画面では、今の値として選ばれたまま表示される
+const REMOVED_OPTIONS = '備品の削除した選択肢';
+
+function removedOptions(data, column) {
+  return (data[REMOVED_OPTIONS] || []).filter(r => r.項目 === column);
+}
+
+function equipmentOptions(data, column) {
+  const base = column === 'カテゴリ' ? EQUIPMENT_CATEGORIES : EQUIPMENT_PLACES;
+  const removed = removedOptions(data, column).map(r => String(r.値));
+  return [...new Set([...base, ...uniqueValues(data.備品, column)].map(String))]
+    .filter(v => v && !removed.includes(v)).sort(nameCollator.compare);
+}
+
+// 幹部用: 選択肢の一覧と「削除」。どの備品で使われているかの件数も出す
+function optionsDialog(data) {
+  const dialog = document.getElementById('sheet');
+  const used = (column, value) => data.備品.filter(b => String(b[column]) === value).length;
+  const section = column => `<h3>${column}</h3><ul class="option-list">${equipmentOptions(data, column).map(v => `
+    <li><span>${esc(v)} <span class="sub">${used(column, v) ? `${used(column, v)}件で使用中` : '未使用'}</span></span>
+      <button type="button" class="mini danger-mini" data-remove-option="${esc(column)}" data-value="${esc(v)}">削除</button></li>`).join('')
+    || '<li class="sub">選択肢はありません。</li>'}</ul>`;
+  dialog.innerHTML = `<div class="form">
+    <div class="formhead"><h2 tabindex="-1" autofocus>選択肢を整理</h2><button type="button" class="close" data-close aria-label="閉じる">×</button></div>
+    ${section('カテゴリ')}${section('保管場所')}
+    <p class="error" role="alert"></p></div>`;
+  dialog.querySelector('[data-close]').onclick = () => { dialog.close(); render({ keepPosition: true }); };
+  dialog.querySelectorAll('[data-remove-option]').forEach(button => {
+    button.onclick = async () => {
+      const column = button.dataset.removeOption;
+      const value = button.dataset.value;
+      const count = used(column, value);
+      const message = `${column}の選択肢から「${value}」を削除しますか？`
+        + (count ? `\n\nこの値を使っている備品が${count}件あります。その備品の${column}は「${value}」のまま残りますが、ほかの備品ではこの値を選べなくなります。` : '');
+      if (!confirm(message)) return;
+      dialog.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      try {
+        await saveRecord(REMOVED_OPTIONS, { 項目: column, 値: value });
+        showToast(`「${value}」を選択肢から削除しました`);
+        optionsDialog(await loadData());
+      } catch (e) {
+        dialog.querySelector('.error').textContent = e.message;
+        dialog.querySelectorAll('button').forEach(b => { b.disabled = false; });
+      }
+    };
+  });
+  if (!dialog.open) dialog.showModal();
+}
+
+ACTIONS['equipment-options'] = (d, data) => optionsDialog(data);
