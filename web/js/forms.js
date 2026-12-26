@@ -17,13 +17,14 @@ function addButton(action, label, data = {}) {
   return actionButton(action, label, data, 'add');
 }
 
-// この端末で前に選んだ自分の名前（出欠や記入者の初期値に使う）
+// この端末に登録した自分の名前（マイページで選ぶ。出欠や記入者の初期値に使う）
 function myName() {
   return localStorage.getItem(MY_NAME_KEY) || '';
 }
 
 function rememberMyName(name) {
   if (name) localStorage.setItem(MY_NAME_KEY, name);
+  else localStorage.removeItem(MY_NAME_KEY);
 }
 
 function todayYmd() {
@@ -97,6 +98,13 @@ function openForm({ title, fields, values = {}, submitLabel = '保存', onSubmit
     button.onclick = () => setPhoto(button.closest('.photo'), '');
   });
   form.querySelectorAll('.multi').forEach(setupMulti);
+  form.querySelectorAll('select[data-choice]').forEach(select => {
+    select.onchange = () => {
+      const input = select.parentElement.querySelector('input');
+      input.hidden = select.value !== '__other';
+      if (!input.hidden) input.focus();
+    };
+  });
   if (onMount) onMount(form);
   dialog.showModal();
 }
@@ -135,6 +143,15 @@ function fieldHtml(f, value, index) {
         ${f.collapse ? `<div class="chosen chips" aria-live="polite"></div>
           <details><summary>${esc(f.pickLabel || '選ぶ')}</summary>${chips}</details>` : chips}
         <label class="other">その他（「、」で区切る）<input name="${esc(f.name)}__other" value="${esc(others.join('、'))}"></label></fieldset>`;
+    }
+    case 'choice': {
+      // プルダウンから選ぶ。新しい値は「その他（自由入力）」を選ぶと入力欄が出る（表記ゆれを防ぐため）
+      const options = [...new Set(f.options.map(String).filter(Boolean))].sort(nameCollator.compare);
+      const isOther = value !== '' && !options.includes(String(value));
+      return `<label class="field choice">${label}${help}<select data-choice="${esc(f.name)}">
+        <option value="">（選ばない）</option>${options.map(o => `<option ${String(o) === String(value) ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+        <option value="__other" ${isOther ? 'selected' : ''}>その他（自由入力）</option></select>
+        <input ${name} value="${esc(isOther ? value : '')}" placeholder="新しい${esc(f.label || f.name)}を入力" ${isOther ? '' : 'hidden'}></label>`;
     }
     case 'file':
       return `<label class="field">${label}${help}<input type="file" ${name} ${f.accept ? `accept="${esc(f.accept)}"` : ''}></label>`;
@@ -187,6 +204,10 @@ function collectField(form, f) {
       return els[0].checked;
     case 'file':
       return els[0].files[0] || '';
+    case 'choice': {
+      const picked = form.querySelector(`[data-choice="${CSS.escape(f.name)}"]`).value;
+      return picked === '__other' ? els[0].value.trim() : picked;
+    }
     case 'radio':
       return (els.find(e => e.checked) || {}).value || '';
     case 'multi': {

@@ -12,6 +12,7 @@ const SCREENS = {
   handover: handoverScreen,
   notices: noticesScreen,
   search: searchScreen,
+  me: myPageScreen,
 };
 
 const roleSelect = document.getElementById('role');
@@ -27,13 +28,13 @@ function currentRoute() {
   }
 }
 
-// showLogout: 右上の「ログアウト」を出すか（ホーム画面だけ）
-function setHeader(title, showBack, backHref = '#/', showLogout = false) {
+// showMyPage: 右上の「マイページ」を出すか（ホーム画面だけ）
+function setHeader(title, showBack, backHref = '#/', showMyPage = false) {
   document.getElementById('title').textContent = title;
   const back = document.getElementById('back');
   back.hidden = !showBack;
   back.href = backHref;
-  document.getElementById('logout').hidden = !showLogout || isSampleMode();
+  document.getElementById('mypage').hidden = !showMyPage;
 }
 
 function loginScreen(message = '') {
@@ -103,12 +104,6 @@ onFreshData = () => {
   const active = document.activeElement;
   const typing = active && active.closest('#main') && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName);
   if (!document.getElementById('sheet').open && !typing) render({ keepPosition: true });
-};
-document.getElementById('logout').onclick = () => {
-  if (confirm('ログアウトしますか？')) {
-    logout();
-    render();
-  }
 };
 roleSelect.onchange = () => render();
 addEventListener('hashchange', () => render());

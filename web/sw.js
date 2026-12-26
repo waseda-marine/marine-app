@@ -6,7 +6,7 @@ const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css',
   'js/util.js', 'js/sample-data.js', 'js/api.js', 'js/forms.js', 'js/home.js',
   'js/members.js', 'js/maintenance.js', 'js/equipment.js', 'js/calendar.js',
-  'js/boats.js', 'js/docs.js', 'js/notices.js', 'js/search.js', 'js/app.js',
+  'js/boats.js', 'js/docs.js', 'js/notices.js', 'js/search.js', 'js/mypage.js', 'js/app.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

@@ -75,22 +75,26 @@ function dayDetail(data, day) {
   const logs = data.練習ログ.filter(l => l.活動日 === day);
   const video = data.動画フォルダ.find(v => v.日付 === day);
   return `
-    <h2>${esc(shortDate(day))}</h2>
+    <section class="day">
+    <h2 class="dayhead">${esc(shortDate(day))}</h2>
     ${list(events, e => `
-      <div class="row"><span class="name">${esc(eventName(e))}</span>
-        <span class="right">${actionButton('event-edit', '編集', { id: e.ID })}</span></div>
-      ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}
+      <div class="row event-head"><span class="event-name ${eventType(e.カテゴリ)[0]}">${esc(eventName(e))}</span>
+        ${actionButton('event-edit', '編集', { id: e.ID })}</div>
+      ${e.メモ ? `<p class="pre event-memo">${esc(e.メモ)}</p>` : ''}
       ${attendance(data, e)}`, 'この日の予定はありません。')}
     ${events.length ? '' : addButton('event-add', '＋ 予定を追加', { day })}
-    ${video ? `<p class="video">${outLink(video.フォルダURL, 'この日の動画フォルダを開く', 'button')}</p>` : ''}
-    <h2>練習ログ</h2>
+    ${video ? `<a class="video-button" href="${esc(video.フォルダURL)}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l6-3v10l-6-3z" fill="currentColor"/></svg>
+      この日の動画フォルダを開く</a>` : ''}
+    <h2 class="section-head">練習ログ</h2>
     ${logs.map(l => `<div class="card log">
       <div class="row"><span class="name">${esc(l.活動種別)}</span>${actionButton('log-edit', '編集', { id: l.ID })}</div>
       <p class="sub">記入者 ${esc(l.記入者)} ・ ${splitList(l.参加者).length}人参加 ・ ${esc(splitList(l.使用艇).join('、'))}</p>
       <details><summary>くわしく見る</summary><dl>
         ${LOG_FIELDS.map(c => `<dt>${c}</dt><dd>${esc(c === '活動日' ? shortDate(l[c]) : l[c]) || '—'}</dd>`).join('')}
       </dl></details></div>`).join('')}
-    ${addButton('log-add', '＋ 練習ログを書く', { day })}`;
+    ${addButton('log-add', '＋ 練習ログを書く', { day })}
+    </section>`;
 }
 
 // 出欠: 現役メンバー全員を回答ごとに分け、名前をチップで横に並べる。未回答の人も分かる。
@@ -101,9 +105,10 @@ function attendance(data, event) {
   const groups = [...ANSWERS.map(mark => [mark, ANSWER_COLORS[mark], rows.filter(r => r.answer && r.answer.回答 === mark)]),
     ['未回答', '', rows.filter(r => !r.answer || !r.answer.回答)]];
   return `<div class="attendance">
-    <p class="tally">${groups.map(([mark, color, people]) => `${badge(mark, color)} ${people.length}人`).join('　')}</p>
-    ${actionButton('answer', '出欠を回答する', { id: event.ID, name: myName() }, 'mini primary')}
-    <details><summary>出欠を見る</summary><dl class="attend">${groups.filter(g => g[2].length).map(([mark, color, people]) => `
+    <div class="tally-grid">${groups.map(([mark, color, people]) => `<div class="tally-cell ${color}">
+      <span class="tally-mark">${esc(mark)}</span><span class="tally-count">${people.length}<small>人</small></span></div>`).join('')}</div>
+    ${actionButton('answer', '出欠を回答する', { id: event.ID, name: myName() }, 'button wide')}
+    <details class="attend-list"><summary>出欠を見る（名前を押すとその人の回答を直せます）</summary><dl class="attend">${groups.filter(g => g[2].length).map(([mark, color, people]) => `
       <dt>${badge(mark, color)} ${people.length}人</dt>
       <dd class="chips">${people.map(({ member, answer }) => `<button type="button" class="chip" data-action="answer"
         data-id="${esc(event.ID)}" data-name="${esc(member.名前)}">${esc(member.名前)}${answer && answer.メモ
@@ -136,7 +141,7 @@ function answerForm(data, event, name) {
     fields: [
       { name: '名前', type: 'select', options: memberNames(data), required: true },
       { name: '回答', type: 'radio', options: ANSWERS, required: true },
-      { name: 'メモ', type: 'textarea', rows: 2, help: '遅刻・早退の理由など' },
+      { name: 'メモ', type: 'textarea', rows: 2 },
     ],
     // 名前を選び直したら、その人の今の回答を表示する
     onMount(form) {
@@ -147,7 +152,6 @@ function answerForm(data, event, name) {
       };
     },
     onSubmit: values => {
-      rememberMyName(values.名前);
       return answerAttendance({ ...values, 予定ID: event.ID });
     },
   });

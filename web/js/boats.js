@@ -26,7 +26,7 @@ function boatsScreen(data, [selected]) {
   const sailCards = uniqueValues(sails, '用途').map(use => `
     <div class="card"><p class="name">${esc(use)}</p><dl class="sails">${sails.filter(s => s.用途 === use).map(s => `
       <dt class="row"><span>${esc(s.種類)}</span>${actionButton('sail-edit', '編集', { id: s.ID })}</dt>
-      <dd>${esc(s.状態 || '記録なし')}${s.備考 ? '\n' + esc(s.備考) : ''}</dd>`).join('')}</dl></div>`).join('');
+      <dd>${esc(s.状態 || '記録なし')}${s.備考 ? '\n' + esc(s.備考) : ''}${photoView(s.写真URL)}</dd>`).join('')}</dl></div>`).join('');
 
   // 状態の欄（船体、うみなりはエンジンとバッテリーも）。列名と見出し
   const parts = [['本体の状態', '船体の状態'], ...(isMotorBoat(boat) ? MOTOR_PARTS : [])];
@@ -80,6 +80,7 @@ ACTIONS['sail-edit'] = (d, data) => {
     fields: [
       { name: '状態', type: 'textarea', rows: 3 },
       { name: '備考', type: 'textarea', rows: 2 },
+      { name: '写真URL', label: '写真', type: 'photo' },
     ],
     onSubmit: values => saveRecord('セール', { ...values, ID: sail.ID }),
   });

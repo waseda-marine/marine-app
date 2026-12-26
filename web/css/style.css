@@ -333,3 +333,83 @@ body.busy .topbar::after { opacity: 1; animation: busy 1s linear infinite; }
 .attendance .mini.primary { margin-top: 20px; }
 .attendance details summary { padding: 12px 0; }
 .video { margin: 20px 0 8px; }
+
+/* ---- お知らせを目立たせる（バナーとホームのボタン）。アクセントは黄色 ---- */
+.banner {
+  border: 2px solid #e0a52a; border-left-width: 6px; background: #fffaea;
+  box-shadow: 0 2px 8px rgba(160, 110, 0, .18);
+}
+.banner-head { color: #8a5a00; font-weight: 700; }
+.banner-title { font-size: 17px; font-weight: 800; color: var(--text); }
+.banner.unread { border-color: #d9480f; background: #fff3e8; }
+.tiles a.notice-tile {
+  position: relative; flex-direction: column; gap: 6px;
+  background: #fff3d6; color: #6b4500; border: 2.5px solid #e0a52a; font-size: 19px; font-weight: 800;
+}
+.newbadge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px;
+  background: #d9480f; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.6; vertical-align: 1px;
+}
+.tiles a.notice-tile .newbadge { font-size: 13px; }
+
+/* ---- ヘッダー右上の「マイページ」と、マイページ ---- */
+.mypage {
+  flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px;
+  font-size: 14px; color: #fff; text-decoration: none;
+  border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 6px;
+}
+.mypage:active { background: rgba(255, 255, 255, .15); }
+.my-name { align-items: center; margin-bottom: 12px; }
+.card .field select { margin-top: 4px; }
+.card textarea { margin-bottom: 4px; }
+.my-event .quick { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.answer-button {
+  width: 52px; min-height: 44px; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 18px; color: var(--text); background: #fff; border: 1.5px solid #6f7f8f;
+}
+.answer-button.on { font-weight: 800; border-width: 2px; }
+.answer-button.on.green { border-color: var(--green); }
+.answer-button.on.orange { border-color: var(--orange); }
+.answer-button.on.red { border-color: var(--red); }
+.danger.wide { display: block; width: 100%; margin-top: 28px; }
+
+/* ---- 予定表の日付の詳細 ---- */
+.day .dayhead { font-size: 20px; margin: 20px 0 10px; }
+.event-head { align-items: center; }
+.event-name {
+  display: inline-block; padding: 4px 14px; border-radius: 6px;
+  font-size: 18px; font-weight: 800; background: #e8ecf0;
+}
+.event-memo { margin-top: 10px; }
+.tally-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.tally-cell {
+  display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 8px;
+  background: #eef1f4; color: #3c4a57;
+}
+.tally-mark { font-size: 15px; font-weight: 700; }
+.tally-count { font-size: 22px; font-weight: 800; line-height: 1.2; }
+.tally-count small { font-size: 13px; font-weight: 400; margin-left: 2px; }
+.attendance .button.wide { display: block; width: 100%; min-height: 48px; margin-top: 20px; font-size: 16px; }
+.attendance .attend-list { margin-top: 20px; }
+.attendance .attend-list summary { padding: 10px 0; font-size: 14px; }
+.video-button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 20px 0 8px;
+  border: 1.5px solid var(--navy); border-radius: 8px; background: #fff; color: var(--navy);
+  font-weight: 700; text-decoration: none;
+}
+.video-button:active { background: #e3e9ee; }
+.day .section-head { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* ---- 「その他（自由入力）」付きのプルダウン ---- */
+.field.choice input { margin-top: 6px; }
+.tally-cell.green { background: var(--green-bg); color: var(--green); }
+.tally-cell.orange { background: var(--orange-bg); color: var(--orange); }
+.tally-cell.red { background: var(--red-bg); color: var(--red); }
+.answer-button.on.green { background: var(--green-bg); color: var(--green); }
+.answer-button.on.orange { background: var(--orange-bg); color: var(--orange); }
+.answer-button.on.red { background: var(--red-bg); color: var(--red); }
+.event-name.blue { background: var(--blue-bg); color: var(--blue); }
+.event-name.red { background: var(--red-bg); color: var(--red); }
+.event-name.green { background: var(--green-bg); color: var(--green); }
+.event-name.orange { background: var(--orange-bg); color: var(--orange); }
+.event-name.purple { background: var(--purple-bg); color: var(--purple); }

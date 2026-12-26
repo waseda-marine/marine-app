@@ -52,9 +52,9 @@ function equipmentForm(data, item) {
     values: item,
     fields: [
       { name: '品名', required: true },
-      { name: 'カテゴリ', suggest: [...EQUIPMENT_CATEGORIES, ...uniqueValues(data.備品, 'カテゴリ')] },
+      { name: 'カテゴリ', type: 'choice', options: [...EQUIPMENT_CATEGORIES, ...uniqueValues(data.備品, 'カテゴリ')] },
       { name: '数量', type: 'number' },
-      { name: '保管場所', suggest: [...EQUIPMENT_PLACES, ...uniqueValues(data.備品, '保管場所')] },
+      { name: '保管場所', type: 'choice', options: [...EQUIPMENT_PLACES, ...uniqueValues(data.備品, '保管場所')] },
       { name: '状態' },
       { name: '備考', type: 'textarea' },
       { name: '写真URL', label: '写真', type: 'photo' },
