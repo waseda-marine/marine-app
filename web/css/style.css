@@ -460,8 +460,6 @@ main h2 { color: var(--navy); padding-bottom: 6px; border-bottom: 2px solid #d5d
 .list > li .name:not(a), .card .name:not(a) { font-size: 17px; color: var(--navy); }
 .card .name.big { font-size: 19px; }
 .kv { display: block; margin: 6px 0 0; font-size: 14px; color: #3a4854; font-weight: 400; white-space: pre-wrap; overflow-wrap: anywhere; }
-.kv .k { font-size: 12px; color: var(--sub); }
-.kv .k::after { content: '：'; }
 /* セール: 練習用／試合用（カードのタイトル）→ メイン・ジブ・スピン（区切り線で分ける）→ 状態・備考・写真 */
 .sail-card > .name { padding-bottom: 8px; margin-bottom: 0; border-bottom: 1px solid var(--line); }
 dl.sails { margin: 0; }
@@ -470,3 +468,7 @@ dl.sails dt:first-child { margin-top: 0; border-top: 0; }
 dl.sails dd { margin: 0 0 2px; white-space: normal; }
 dl.sails .photo-link { display: flex; width: fit-content; }
 .day h2 { border-bottom: 0; padding-bottom: 0; } /* 予定表の日付詳細は今の見た目のまま */
+/* タイトルと説明の間の区切り線。説明（.kv）があるときだけ、その最初の1つの上に引く */
+.row + .kv, .name + .kv, dl.sails dd > .kv:first-child {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+}
