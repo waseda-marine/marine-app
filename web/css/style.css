@@ -468,8 +468,8 @@ dl.sails dt:first-child { margin-top: 0; border-top: 0; }
 dl.sails dd { margin: 0 0 2px; white-space: normal; }
 dl.sails .photo-link { display: flex; width: fit-content; }
 .day h2 { border-bottom: 0; padding-bottom: 0; } /* 予定表の日付詳細は今の見た目のまま */
-/* タイトルと説明の間の区切り線。説明（.kv）があるときだけ、その最初の1つの上に引く */
-.row + .kv, .name + .kv, dl.sails dd > .kv:first-child {
+/* 検索結果とセールの説明の上の区切り線（タイトルが横並びの行でないところ） */
+.name + .kv, dl.sails dd > .kv:first-child {
   margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
 }
 
@@ -477,7 +477,16 @@ dl.sails .photo-link { display: flex; width: fit-content; }
    横並び（.row）は文字もボタンも上下中央に（67行目）。横並びの中の段落は余白を消し、
    カードの最初と最後の要素も上下の余白を消して、1行の文字がカードの上に寄らないようにする */
 .row > p { margin: 0; }
-.list > li > :first-child, .card > :first-child { margin-top: 0; }
-.list > li > :last-child, .card > :last-child { margin-bottom: 0; }
+.list > li > :first-child:not(.rowlink), .card > :first-child { margin-top: 0; }   /* 押せる行（.rowlink）はカードいっぱいに広げるため負の余白のまま */
+.list > li > :last-child:not(.rowlink), .card > :last-child { margin-bottom: 0; }
 .chip, label.chip > span { align-items: center; }
 .card > textarea:last-child { display: block; margin-bottom: 0; } /* 文字の下の余分なすき間を出さない */
+
+/* タイトルの下の区切り線。タイトルの行の下に何か（説明・写真・ボタンなど）があるカードには必ず引く。
+   同じ種類のカードで、線があるものとないものが混ざらないようにするため、説明の有無ではなくタイトル側で引く */
+.list > li > .row:first-child:not(:last-child),
+.card > .row:first-child:not(:last-child),
+.rowlink > .row:first-child:not(:last-child) {
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
+}
+.row + .kv { margin-top: 0; }
