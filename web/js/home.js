@@ -16,9 +16,9 @@ function homeScreen(data) {
     ['boats', '船管理'],
     ['docs', '資料'],
   ];
-  if (currentRole() === '幹部' && data.引継ぎ資料) tiles.push(['handover', '引継ぎ']);
   // 0件でも出す。バナーからも同じ一覧へ行ける。まだ見ていないお知らせがあれば件数を出す
   tiles.push(['notices', 'お知らせ', 'notice-tile', unread ? `<span class="newbadge">新着 ${unread}</span>` : '']);
+  if (currentRole() === '幹部' && data.引継ぎ資料) tiles.push(['handover', '引継ぎ']);
 
   return {
     title: '早稲田マリン',
