@@ -453,3 +453,7 @@ input, select, textarea { max-width: 100%; min-width: 0; }
 .chips, .segments, .choices { min-width: 0; max-width: 100%; }
 .chip, label.chip > span { max-width: 100%; overflow-wrap: anywhere; }
 dialog#sheet { overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
+
+/* ---- 船管理のセール: 状態 → 備考 → 写真 の順に1行ずつ ---- */
+dl.sails .sail-note { margin: 0 0 4px; white-space: pre-wrap; }
+dl.sails .photo-link { display: flex; width: fit-content; }
