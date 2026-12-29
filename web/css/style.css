@@ -436,3 +436,20 @@ body.busy .topbar::after { opacity: 1; animation: busy 1s linear infinite; }
 }
 .form h3 { margin: 8px 0 0; font-size: 15px; }
 .danger-mini { color: var(--red); border-color: var(--red); }
+
+/* ---- フォームの横はみ出し対策（iPhone Safari） ----
+   1. iPhoneの日付・時刻の入力欄は、width:100% でも中身の幅より狭くならず、はみ出す。
+      見た目の部品（appearance）を外し、min-width:0 で画面幅に収める。
+   2. グリッドの列は既定で「中身の一番広い幅」まで広がるので、列を minmax(0, 1fr) にして
+      フォームの幅を超えないようにする（中の欄が広くても、フォームごと横に広がらない）。 */
+input[type=date], input[type=time] {
+  -webkit-appearance: none; appearance: none;
+  display: block; min-width: 0; max-width: 100%; line-height: 1.6; text-align: left;
+}
+input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+input, select, textarea { max-width: 100%; min-width: 0; }
+.form, .field, .other { grid-template-columns: minmax(0, 1fr); }
+.form > * { min-width: 0; }
+.chips, .segments, .choices { min-width: 0; max-width: 100%; }
+.chip, label.chip > span { max-width: 100%; overflow-wrap: anywhere; }
+dialog#sheet { overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }

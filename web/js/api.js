@@ -2,7 +2,7 @@
 //
 // API_URL が空のあいだは「仮データ」で動く（ブラウザの中だけで読み書きし、再読み込みで元に戻る）。
 // Apps Script をデプロイしたら、そのURL（https://script.google.com/macros/s/…/exec）をここに入れる。
-// このURLは公開されても問題ない（パスコードがないとデータは返らない）。
+// このURLは公開されても問題ない（パスワードがないとデータは返らない）。
 const API_URL = 'https://script.google.com/macros/s/AKfycbyLq2DphX4noF_ck622KVMM0zfLN1O8DQhiPVlq76JhJHQN8qTdgneMMdvhx5v1a7Sd/exec';
 
 const TOKEN_KEY = 'marine-token';
@@ -66,7 +66,7 @@ async function callApiOnce(action, params) {
   if (!json.ok) {
     if (json.error === 'unauthorized') {
       logout();
-      throw new ApiError('ログインし直してください（パスコードが変わった可能性があります）。');
+      throw new ApiError('ログインし直してください（パスワードが変わった可能性があります）。');
     }
     throw new ApiError(json.error);
   }

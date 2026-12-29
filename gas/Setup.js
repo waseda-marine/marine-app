@@ -45,14 +45,14 @@ function installTriggers() {
   console.log('毎日5時の自動処理と、シートを直接編集したときの処理を登録しました。');
 }
 
-// 設定の確認。パスコードそのものは表示しない
+// 設定の確認。パスワードそのものは表示しない
 function checkSettings() {
   ['GENERAL_PASSCODE', 'OFFICER_PASSCODE', 'TOKEN_SECRET', 'SPREADSHEET_ID', 'OFFICER_SPREADSHEET_ID',
     'LOGBOOK_DOC_ID', 'VIDEO_ROOT_FOLDER_ID', 'PHOTO_FOLDER_ID'].forEach(key => {
     console.log(key + ': ' + (prop(key) ? '設定済み' : '★未設定'));
   });
   if (prop('GENERAL_PASSCODE') && prop('GENERAL_PASSCODE') === prop('OFFICER_PASSCODE')) {
-    console.log('★一般用と幹部用のパスコードが同じです。別のものにしてください。');
+    console.log('★一般用と幹部用のパスワードが同じです。別のものにしてください。');
   }
   safely(() => console.log('ログブック: ' + DocumentApp.openById(prop('LOGBOOK_DOC_ID')).getName()), 'ログブックを開けません');
   safely(() => console.log('動画の置き場所: ' + DriveApp.getFolderById(prop('VIDEO_ROOT_FOLDER_ID')).getName()), '動画の置き場所を開けません');

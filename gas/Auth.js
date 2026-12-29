@@ -1,6 +1,6 @@
 // ログインとトークン。
-// トークンは「権限.有効期限.署名」。署名には今のパスコードも混ぜるので、
-// パスコードを変えると、その権限の古いトークンは使えなくなる（全員が再入力になる）。
+// トークンは「権限.有効期限.署名」。署名には今のパスワードも混ぜるので、
+// パスワードを変えると、その権限の古いトークンは使えなくなる（全員が再入力になる）。
 
 const ROLES = {
   general: { name: '一般', passcodeKey: 'GENERAL_PASSCODE' },
@@ -20,7 +20,7 @@ function login(passcode) {
   if (!roleKey) {
     cache.put('loginFailures', String(failures + 1), 600);
     Utilities.sleep(1000);
-    return { ok: false, error: 'パスコードが違います。' };
+    return { ok: false, error: 'パスワードが違います。' };
   }
 
   const expires = Date.now() + TOKEN_DAYS * 24 * 60 * 60 * 1000;

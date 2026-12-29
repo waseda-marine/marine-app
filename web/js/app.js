@@ -45,7 +45,7 @@ function loginScreen(message = '') {
     <form id="login" class="card">
       <h2>ログイン</h2>
       <p class="sub">パスワードを入力してください</p>
-      <label>パスコード<input id="passcode" type="password" autocomplete="current-password" required></label>
+      <label>パスワード<input id="passcode" type="password" autocomplete="current-password" required></label>
       <p id="login-error" class="error" role="alert">${esc(message)}</p>
       <button class="button" type="submit">ログイン</button>
     </form>`;
