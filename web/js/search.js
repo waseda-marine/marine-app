@@ -44,7 +44,7 @@ function searchResults(data, q) {
       matches(Object.keys(r).filter(c => !SEARCH_SKIP.test(c)).map(c => r[c]).join(' '), q));
     if (!hits.length) return '';
     return `<h2>${label}（${hits.length}件）</h2>` + list(hits, r => `<a class="rowlink" href="${href(r, data)}">
-      <span class="name">${esc(typeof head === 'function' ? head(r) : r[head])}</span>${sub && r[sub] ? `<br><span class="sub">${esc(r[sub])}</span>` : ''}</a>`);
+      <span class="name">${esc(typeof head === 'function' ? head(r) : r[head])}</span>${sub ? kv(sub, r[sub], { tag: 'span' }) : ''}</a>`);
   }).join('');
   return groups || `<p class="empty">「${esc(q)}」は見つかりませんでした。</p>`;
 }

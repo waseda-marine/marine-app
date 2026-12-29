@@ -40,7 +40,7 @@ function equipmentItem(b, data) {
   const hasCount = b.数量 !== '' && b.数量 !== null && b.数量 !== undefined;
   return `
     <div class="row"><span class="name">${esc(b.品名)}</span>${hasCount ? badge(`数量 ${b.数量}`) : ''}</div>
-    ${b.保管場所 ? `<p class="sub">${esc(b.保管場所)}</p>` : ''}
+    ${kv('保管場所', b.保管場所)}
     ${photoView(b.写真URL)}
     ${out.map(k => `<p class="row">${badge('持出中', 'orange')}<span class="grow">${esc(k.持出者)} ${esc(shortDate(k.持出日))}から${
       k.返却予定日 ? `（${esc(shortDate(k.返却予定日))}まで）` : ''}</span>${actionButton('equipment-return', '返却', { id: k.ID, name: b.品名 })}</p>`).join('')}

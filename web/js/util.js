@@ -86,3 +86,10 @@ function photoView(url) {
   return `<a class="photo-link" href="${esc(url)}" target="_blank" rel="noopener">${id
     ? `<img src="https://drive.google.com/thumbnail?id=${esc(id)}&amp;sz=w320" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>写真を見る</span></a>`;
 }
+
+// カードの中の「項目名：値」。項目名は小さく薄く出して、タイトルや値と見分けが付くようにする。
+// 値が空なら何も出さない。tag は <a> の中で使うときに 'span' にする
+function kv(label, value, { tag = 'p', className = '' } = {}) {
+  if (value === '' || value === null || value === undefined) return '';
+  return `<${tag} class="kv ${className}"><span class="k">${esc(label)}</span>${esc(value)}</${tag}>`;
+}

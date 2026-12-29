@@ -24,16 +24,16 @@ function boatsScreen(data, [selected]) {
   const sails = data.セール.filter(s => String(s.艇) === current);
 
   const sailCards = uniqueValues(sails, '用途').map(use => `
-    <div class="card"><p class="name">${esc(use)}</p><dl class="sails">${sails.filter(s => s.用途 === use).map(s => `
+    <div class="card sail-card"><p class="name">${esc(use)}</p><dl class="sails">${sails.filter(s => s.用途 === use).map(s => `
       <dt class="row"><span>${esc(s.種類)}</span>${actionButton('sail-edit', '編集', { id: s.ID })}</dt>
-      <dd>${s.状態 ? `<p class="sail-note">${esc(s.状態)}</p>` : ''}${s.備考 ? `<p class="sail-note sub">${esc(s.備考)}</p>` : ''}${photoView(s.写真URL)}</dd>`).join('')}</dl></div>`).join('');
+      <dd>${kv('状態', s.状態)}${kv('備考', s.備考)}${photoView(s.写真URL)}</dd>`).join('')}</dl></div>`).join('');
 
   // 状態の欄（船体、うみなりはエンジンとバッテリーも）。列名と見出し
   const parts = [['本体の状態', '船体の状態'], ...(isMotorBoat(boat) ? MOTOR_PARTS : [])];
   const partCards = parts.map(([column, label], i) => `
     <h2>${label}</h2>
     <div class="card"><div class="row"><p class="pre grow">${esc(boat[column] || '')}</p>${actionButton('boat-edit', '編集', { id: boat.ID, column })}</div>
-      ${i === 0 && boat.備考 ? `<p class="sub pre">${esc(boat.備考)}</p>` : ''}
+      ${i === 0 ? kv('備考', boat.備考) : ''}
       </div>`).join('');
 
   return {

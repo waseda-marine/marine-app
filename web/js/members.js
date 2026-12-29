@@ -69,7 +69,7 @@ function memberList(rows) {
   return list(sortMembers(rows), m => `
     <div class="row member"><span class="who"><span class="name">${esc(m.名前)}</span>${m.役職 ? `<span class="sub">${esc(m.役職)}</span>` : ''}</span>
       <span class="right">${badge(m.認定 || '未認定', RANK_COLORS[m.認定] || '')}${actionButton('member-edit', '編集', { id: m.ID })}</span></div>
-    ${m.備考 ? `<p class="sub pre">${esc(m.備考)}</p>` : ''}`, 'メンバーはまだ登録されていません。');
+    ${kv('備考', m.備考)}`, 'メンバーはまだ登録されていません。');
 }
 
 function memberForm(data, member) {

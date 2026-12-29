@@ -38,7 +38,7 @@ function maintenanceScreen(data, [selected, target = '']) {
 function taskItem(s) {
   return `<a class="rowlink" href="${link('task', s.ID, location.hash || '#/maintenance')}">
     <span class="row"><span class="name">${esc(s.項目)}</span>${badge(s.状態, TASK_COLORS[s.状態])}</span>
-    ${s.メモ ? `<span class="pre clamp">${esc(s.メモ)}</span>` : ''}
+    ${kv('メモ', s.メモ, { tag: 'span', className: 'clamp' })}
     ${s.対象 || s.写真URL ? `<span class="tags">${s.対象 ? badge(s.対象) : ''}${s.写真URL ? ' ' + badge('写真あり') : ''}</span>` : ''}</a>`;
 }
 
