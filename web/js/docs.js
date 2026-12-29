@@ -44,9 +44,9 @@ function folderScreen(data, route, folderId) {
   const folderList = list(children, f => `<a class="rowlink row" href="${link(route, f.ID)}">
     <span class="name">${esc(f.フォルダ名)}</span><span class="sub">${count(f.ID)}件 ›</span></a>`);
   const fileList = list(inside, d => `
-    <div class="row">${outLink(d.URL, d.タイトル, 'name')}<span class="right">${d.種類 ? badge(d.種類) : ''}${actionButton('file-edit', '編集', { route, id: d.ID })}</span></div>
-    ${kv('備考', d.備考)}
-    ${kv('追加日', d.追加日 && shortDate(d.追加日))}`);
+    <div class="row no-divider">${outLink(d.URL, d.タイトル, 'name')}<span class="right">${d.種類 ? badge(d.種類) : ''}${actionButton('file-edit', '編集', { route, id: d.ID })}</span></div>
+    ${d.備考 ? `<p class="pre">${esc(d.備考)}</p>` : ''}
+    ${d.追加日 ? `<p class="sub">追加日: ${esc(shortDate(d.追加日))}</p>` : ''}`);
 
   return {
     title: current ? current.フォルダ名 : set.name,

@@ -490,3 +490,7 @@ dl.sails .photo-link { display: flex; width: fit-content; }
   padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
 }
 .row + .kv { margin-top: 0; }
+/* 区切り線を入れないカード（資料のファイル）と、予定表の月の見出し（下線なし） */
+.list > li > .row.no-divider:first-child:not(:last-child) { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+.row.no-divider + p { margin-top: 4px; }
+.monthnav h2 { padding-bottom: 0; border-bottom: 0; }
