@@ -44,7 +44,7 @@ function loginScreen(message = '') {
   main.innerHTML = `
     <form id="login" class="card">
       <h2>ログイン</h2>
-      <p class="sub">部員用のパスコードを入力してください。一度入れると、この端末では次回から自動で入れます。</p>
+      <p class="sub">パスワードを入力してください</p>
       <label>パスコード<input id="passcode" type="password" autocomplete="current-password" required></label>
       <p id="login-error" class="error" role="alert">${esc(message)}</p>
       <button class="button" type="submit">ログイン</button>
