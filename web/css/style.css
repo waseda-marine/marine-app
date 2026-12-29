@@ -64,7 +64,7 @@ main h2:first-child { margin-top: 0; }
   background: var(--card); border: 1px solid var(--line); border-radius: 8px;
   padding: 12px; margin-bottom: 8px;
 }
-.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .name { font-weight: 700; }
 .sub { color: var(--sub); font-size: 14px; }
 .pre { white-space: pre-wrap; }
@@ -472,3 +472,12 @@ dl.sails .photo-link { display: flex; width: fit-content; }
 .row + .kv, .name + .kv, dl.sails dd > .kv:first-child {
   margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
 }
+
+/* ---- 文字とボタンの上下中央そろえ ----
+   横並び（.row）は文字もボタンも上下中央に（67行目）。横並びの中の段落は余白を消し、
+   カードの最初と最後の要素も上下の余白を消して、1行の文字がカードの上に寄らないようにする */
+.row > p { margin: 0; }
+.list > li > :first-child, .card > :first-child { margin-top: 0; }
+.list > li > :last-child, .card > :last-child { margin-bottom: 0; }
+.chip, label.chip > span { align-items: center; }
+.card > textarea:last-child { display: block; margin-bottom: 0; } /* 文字の下の余分なすき間を出さない */
