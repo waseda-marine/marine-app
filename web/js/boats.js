@@ -32,7 +32,7 @@ function boatsScreen(data, [selected]) {
   const parts = [['本体の状態', '船体の状態'], ...(isMotorBoat(boat) ? MOTOR_PARTS : [])];
   const partCards = parts.map(([column, label], i) => `
     <h2>${label}</h2>
-    <div class="card"><div class="row"><p class="pre grow">${esc(boat[column] || '')}</p>${actionButton('boat-edit', '編集', { id: boat.ID, column })}</div>
+    <div class="card"><div class="row"><p class="pre grow">${esc(boat[column] || (i === 0 ? 'なし' : ''))}</p>${actionButton('boat-edit', '編集', { id: boat.ID, column })}</div>
       ${i === 0 ? kv('備考', boat.備考) : ''}
       </div>`).join('');
 
